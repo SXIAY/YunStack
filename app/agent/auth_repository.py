@@ -1,4 +1,4 @@
-"""SQLite 认证数据仓库。
+"""SQLite/PostgreSQL 认证数据仓库。
 
 这个模块只负责认证数据的持久化，不负责 HTTP 接口、密码校验或 JWT 生成。
 密码应当由上层先完成安全哈希后，再通过 ``create_user`` 保存；登录令牌也只在
@@ -49,7 +49,7 @@ class AuthSession:
 
 
 class SQLiteAuthRepository:
-    """使用现有 SQLite 数据库保存用户和登录会话。"""
+    """通过统一数据库连接保存用户和登录会话（本地 SQLite / 部署 PostgreSQL）。"""
 
     def __init__(self, database_path: Path | str | None = None) -> None:
         self.database_path = Path(database_path or default_database_path())
@@ -57,15 +57,13 @@ class SQLiteAuthRepository:
 
     def _initialize_tables(self) -> None:
         """创建认证相关表；不会删除或修改已有业务表。"""
-        self.database_path.parent.mkdir(parents=True, exist_ok=True)
-
         with connection(self.database_path) as conn:
             conn.execute(
                 """
                 CREATE TABLE IF NOT EXISTS users (
                     user_id TEXT PRIMARY KEY,
-                    username TEXT NOT NULL COLLATE NOCASE UNIQUE,
-                    email TEXT COLLATE NOCASE UNIQUE,
+                    username TEXT NOT NULL UNIQUE,
+                    email TEXT UNIQUE,
                     password_hash TEXT NOT NULL,
                     display_name TEXT,
                     is_active INTEGER NOT NULL DEFAULT 1,
@@ -73,6 +71,14 @@ class SQLiteAuthRepository:
                     updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
                 )
                 """
+            )
+            conn.execute(
+                "CREATE UNIQUE INDEX IF NOT EXISTS idx_users_username_lower "
+                "ON users (lower(username))"
+            )
+            conn.execute(
+                "CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email_lower "
+                "ON users (lower(email)) WHERE email IS NOT NULL"
             )
             conn.execute(
                 """
@@ -165,7 +171,7 @@ class SQLiteAuthRepository:
         email = self._normalize(email, "email")
         with connection(self.database_path) as conn:
             row = conn.execute(
-                "SELECT * FROM users WHERE email = ? COLLATE NOCASE",
+                "SELECT * FROM users WHERE lower(email) = lower(?)",
                 (email,),
             ).fetchone()
         return None if row is None else self._to_user(row)
@@ -175,7 +181,7 @@ class SQLiteAuthRepository:
         username = self._normalize(username, "username")
         with connection(self.database_path) as conn:
             row = conn.execute(
-                "SELECT * FROM users WHERE username = ? COLLATE NOCASE",
+                "SELECT * FROM users WHERE lower(username) = lower(?)",
                 (username,),
             ).fetchone()
         return None if row is None else self._to_user(row)

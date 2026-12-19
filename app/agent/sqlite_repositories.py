@@ -1,9 +1,11 @@
-"""使用 SQLite 持久化会话和题目。"""
+"""使用 SQLite（本地/桌面）或 PostgreSQL（部署环境）持久化业务数据。"""
 import json
+import os
 import sqlite3
 from contextlib import contextmanager
 from pathlib import Path
-from typing import Iterator
+from typing import Any, Iterator
+
 from app.schema import (
     ChatMessage,
     CourseQuizDraft,
@@ -12,33 +14,96 @@ from app.schema import (
     SessionQuizItem,
     SessionState,
 )
-from app.runtime_paths import user_data_path
+from app.runtime_paths import is_vercel, user_data_path
 
-# 数据库存放位置：开发环境是项目 data；桌面版是 EXE 同级 data。
+
 def default_database_path() -> Path:
+    """返回本地 SQLite 文件路径；设置 DATABASE_URL 时连接层改用 PostgreSQL。"""
     return user_data_path("yunstack.sqlite3")
 
+
+class ConnectionAdapter:
+    """统一 sqlite3 与 psycopg 的 execute(sql, tuple) / Row 字典读取方式。"""
+
+    def __init__(self, raw: Any, backend: str) -> None:
+        self.raw = raw
+        self.backend = backend
+
+    def execute(self, sql: str, params: tuple | list = ()):
+        if self.backend == "sqlite":
+            return self.raw.execute(sql, params)
+        # 仓库 SQL 仍用 qmark 参数，适配成 psycopg 的 %s。
+        # 将 SQLite 时间函数改成 PostgreSQL 表达式，再转义 LIKE 等语句中的字面百分号。
+        query = sql.replace(
+            "strftime('%Y-%m-%d %H:%M:%f', 'now')", "CURRENT_TIMESTAMP::text"
+        )
+        query = query.replace("%", "%%").replace("?", "%s")
+        query = query.replace(
+            "DEFAULT CURRENT_TIMESTAMP", "DEFAULT (CURRENT_TIMESTAMP::text)"
+        )
+        return self.raw.execute(query, tuple(params))
+
+    def commit(self) -> None:
+        self.raw.commit()
+
+    def rollback(self) -> None:
+        self.raw.rollback()
+
+    def close(self) -> None:
+        self.raw.close()
+
+
 @contextmanager
-def connection(database_path: Path) -> Iterator[sqlite3.Connection]:
-    """打开数据库连接，并在结束时提交或回滚，然后关闭连接。"""
-    conn = sqlite3.connect(
-        str(database_path),
-        timeout=10,
-    )
-    conn.row_factory = sqlite3.Row
+def connection(database_path: Path) -> Iterator[ConnectionAdapter]:
+    """按环境连接 PostgreSQL 或 SQLite，并统一事务提交/回滚。"""
+    database_url = os.getenv("DATABASE_URL", "").strip()
+    if database_url:
+        try:
+            import psycopg
+            from psycopg.rows import dict_row
+        except ImportError as exc:
+            raise RuntimeError("使用 PostgreSQL 需要安装 psycopg[binary] 依赖。") from exc
+        raw = psycopg.connect(database_url, row_factory=dict_row, connect_timeout=10)
+        conn = ConnectionAdapter(raw, "postgresql")
+    else:
+        if is_vercel():
+            raise RuntimeError(
+                "Vercel 部署必须配置托管 PostgreSQL 环境变量 DATABASE_URL；"
+                "不能将 SQLite 临时文件用作持久化业务数据库。"
+            )
+        database_path.parent.mkdir(parents=True, exist_ok=True)
+        raw = sqlite3.connect(str(database_path), timeout=10)
+        raw.row_factory = sqlite3.Row
+        conn = ConnectionAdapter(raw, "sqlite")
 
     try:
         yield conn
         conn.commit()
-    except Exception:
+    except Exception as exc:
         conn.rollback()
+        if conn.backend == "postgresql":
+            import psycopg
+            if isinstance(exc, psycopg.IntegrityError):
+                raise sqlite3.IntegrityError(str(exc)) from exc
         raise
     finally:
         conn.close()
+
+
+def _table_columns(conn: ConnectionAdapter, table_name: str) -> set[str]:
+    """读取表字段名，兼容 SQLite 与 PostgreSQL。"""
+    if conn.backend == "sqlite":
+        rows = conn.execute(f"PRAGMA table_info({table_name})").fetchall()
+        return {row["name"] for row in rows}
+    rows = conn.execute(
+        "SELECT column_name FROM information_schema.columns "
+        "WHERE table_schema = current_schema() AND table_name = ?",
+        (table_name,),
+    ).fetchall()
+    return {row["column_name"] for row in rows}
+
 def initialize_database(database_path: Path) -> None:
     """数据库和数据表不存在时自动创建。"""
-    database_path.parent.mkdir(parents=True, exist_ok=True)
-
     with connection(database_path) as conn:
         conn.execute(
             """
@@ -53,10 +118,7 @@ def initialize_database(database_path: Path) -> None:
             """
         )
          # 兼容已存在的数据库：旧数据库不会因为 CREATE TABLE 自动增加新列。
-        columns = {
-            row["name"]
-            for row in conn.execute("PRAGMA table_info(sessions)").fetchall()
-        }
+        columns = _table_columns(conn, "sessions")
 
         if "user_id" not in columns:
             conn.execute(
@@ -133,10 +195,7 @@ def initialize_database(database_path: Path) -> None:
             """
         )
 
-        practice_columns = {
-            row["name"]
-            for row in conn.execute("PRAGMA table_info(practice_quizzes)").fetchall()
-        }
+        practice_columns = _table_columns(conn, "practice_quizzes")
         if "user_id" not in practice_columns:
             conn.execute(
                 "ALTER TABLE practice_quizzes ADD COLUMN user_id TEXT"
@@ -150,7 +209,7 @@ def initialize_database(database_path: Path) -> None:
         # 将旧的 session_quizzes 记录迁移为独立练习记录；可重复执行。
         conn.execute(
             """
-            INSERT OR IGNORE INTO practice_quizzes (
+            INSERT INTO practice_quizzes (
                 practice_id, quiz_id, source_session_id, status,
                 student_answer, correct, feedback, created_at,
                 answered_at, deleted_at
@@ -167,6 +226,8 @@ def initialize_database(database_path: Path) -> None:
                 sq.answered_at,
                 sq.deleted_at
             FROM session_quizzes AS sq
+            WHERE 1 = 1
+            ON CONFLICT (quiz_id) DO NOTHING
             """
         )
 
@@ -208,9 +269,9 @@ def initialize_database(database_path: Path) -> None:
                     SET full_review = ?
                     WHERE quiz_id = ?
                       AND full_review IS NULL
-                      AND user_id IS ?
+                      AND (user_id = ? OR (user_id IS NULL AND ? IS NULL))
                     """,
-                    (review_text, quiz_id, session_row["user_id"]),
+                    (review_text, quiz_id, session_row["user_id"], session_row["user_id"]),
                 )
 
 class SQLiteSessionRepository:
@@ -262,7 +323,7 @@ class SQLiteSessionRepository:
         if user_id is not None:
             sql += " AND user_id = ?"
             params.append(user_id)
-        sql += " ORDER BY updated_at DESC, rowid DESC LIMIT 1"
+        sql += " ORDER BY updated_at DESC, session_id DESC LIMIT 1"
 
         with connection(self.database_path) as conn:
             row = conn.execute(sql, tuple(params)).fetchone()
@@ -282,7 +343,7 @@ class SQLiteSessionRepository:
         if user_id is not None:
             sql += " AND user_id = ?"
             params.append(user_id)
-        sql += " ORDER BY updated_at DESC, rowid DESC LIMIT ?"
+        sql += " ORDER BY updated_at DESC, session_id DESC LIMIT ?"
         params.append(limit)
 
         with connection(self.database_path) as conn:
@@ -487,7 +548,7 @@ class SQLiteSessionQuizRepository:
                 JOIN quizzes AS q ON q.quiz_id = sq.quiz_id
                 WHERE sq.session_id = ?
                   AND sq.deleted_at IS NULL
-                ORDER BY sq.created_at ASC, sq.rowid ASC
+                ORDER BY sq.created_at ASC, sq.quiz_id ASC
                 """,
                 (session_id,),
             ).fetchall()
@@ -540,7 +601,7 @@ class SQLiteSessionQuizRepository:
                 FROM session_quizzes AS sq
                 JOIN quizzes AS q ON q.quiz_id = sq.quiz_id
                 WHERE sq.deleted_at IS NULL
-                ORDER BY sq.created_at DESC, sq.rowid DESC
+                ORDER BY sq.created_at DESC, sq.quiz_id DESC
                 """
             ).fetchall()
 
@@ -631,7 +692,7 @@ class SQLitePracticeQuizRepository:
         initialize_database(self.database_path)
 
     @staticmethod
-    def _to_item(row: sqlite3.Row) -> PracticeQuizItem:
+    def _to_item(row: Any) -> PracticeQuizItem:
         options = (
             json.loads(row["options_json"])
             if row["options_json"] is not None
@@ -707,7 +768,7 @@ class SQLitePracticeQuizRepository:
         if user_id is not None:
             sql += " AND pq.user_id = ?"
             params = (user_id,)
-        sql += " ORDER BY pq.created_at DESC, pq.rowid DESC"
+        sql += " ORDER BY pq.created_at DESC, pq.practice_id DESC"
         with connection(self.database_path) as conn:
             rows = conn.execute(sql, params).fetchall()
         return [self._to_item(row) for row in rows]
