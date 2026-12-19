@@ -36,6 +36,7 @@ class _ResponseBuilder:
         self.text_parts: list[str] = []
         self.output_items: list[Any] = []
         self.calls: dict[int, dict[str, str]] = {}
+        self.event_types: list[str] = []
 
     @staticmethod
     def text_delta(protocol: str, event: Any) -> str:
@@ -55,6 +56,7 @@ class _ResponseBuilder:
             self.text_parts.append(text)
         if self.protocol == "responses":
             event_type = getattr(event, "type", None)
+            self.event_types.append(str(event_type))
             if event_type == "response.output_item.done":
                 item = getattr(event, "item", None)
                 if item is not None:
@@ -62,6 +64,8 @@ class _ResponseBuilder:
             elif event_type == "response.completed":
                 response = getattr(event, "response", None)
                 self.output_items = getattr(response, "output", None) or self.output_items
+            elif event_type in {"response.failed", "error"}:
+                logger.error("responses 协议返回失败事件：%r", event)
             return
 
         if not event.choices:
@@ -85,6 +89,12 @@ class _ResponseBuilder:
                 )
                 for item in self.output_items if getattr(item, "type", None) == "function_call"
             )
+            if not calls and not self.text_parts:
+                logger.error(
+                    "responses 协议未解析出工具调用或文本：event_types=%s output_types=%s",
+                    sorted(set(self.event_types)),
+                    [getattr(item, "type", None) for item in self.output_items],
+                )
         else:
             calls = tuple(
                 ModelToolCall(type="function", **call)
