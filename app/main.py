@@ -574,6 +574,7 @@ async def chat_stream(
                     )
                     yield f"event: {event_name}\ndata: {payload}\n\n"
         except CapabilityError as e:
+            logger.warning("Agent 能力执行失败：%s", e)
             payload = json.dumps({"message": str(e)}, ensure_ascii=False)
             yield f"event: error\ndata: {payload}\n\n"
         except Exception:

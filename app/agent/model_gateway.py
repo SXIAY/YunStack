@@ -217,6 +217,13 @@ class ModelGateway:
 
     def _request(self, protocol: str, messages: list[dict], tools=None, tool_choice=None) -> dict[str, Any]:
         # 中转可能只接受 stream=true。非流式业务也先读取事件，再组装 ModelResponse。
+        logger.info(
+            "model_request protocol=%s model=%s tools=%d tool_choice=%s",
+            protocol,
+            self.model,
+            len(tools or []),
+            tool_choice,
+        )
         request: dict[str, Any] = {"model": self.model, "stream": True}
         if protocol == "responses":
             request["input"] = self._to_responses_input(messages)

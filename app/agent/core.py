@@ -1,5 +1,6 @@
 # 负责理解问题并生成问答
 import json
+import logging
 from contextlib import aclosing
 from typing import AsyncGenerator
 
@@ -7,6 +8,8 @@ from pydantic import ValidationError
 
 from app.agent.model_gateway import ModelGateway, ModelGatewayError, ModelResponse
 from app.schema import ChatMessage, ChatResponse, CourseQuizDraft,  TurnDecision
+
+logger = logging.getLogger(__name__)
 
 # 定义Agent的身份
 SYSTEM_PROMPT = """
@@ -188,6 +191,12 @@ class YunStackAgent:
      def _parse_decision(response: ModelResponse) -> TurnDecision:
           calls = response.tool_calls
           if len(calls) != 1 or calls[0].type != "function":
+               content_preview = (response.content or "").strip()[:500]
+               logger.error(
+                    "意图解析失败：tool_calls=%d content_preview=%r",
+                    len(calls),
+                    content_preview,
+               )
                raise AgentServiceError("模型没有返回有效的意图结果")
           if calls[0].name != "emit_turn_decision":
                raise AgentServiceError("模型返回了不支持的意图结构")
