@@ -265,7 +265,11 @@ class ModelGateway:
                 builder = _ResponseBuilder(protocol)
                 for event in endpoint.create(**request):
                     builder.add(event)
-                return builder.build()
+                response = builder.build()
+                if not response.content and not response.tool_calls and protocol != protocols[-1]:
+                    logger.warning("模型返回空结果，切换协议重试（%s -> 下一个）", protocol)
+                    continue
+                return response
             except Exception as error:
                 if protocol == protocols[-1] or not self._fallback_allowed(error):
                     self._raise_call_error(protocol, error)
@@ -285,7 +289,11 @@ class ModelGateway:
                 async with stream:
                     async for event in stream:
                         builder.add(event)
-                return builder.build()
+                response = builder.build()
+                if not response.content and not response.tool_calls and protocol != protocols[-1]:
+                    logger.warning("模型返回空结果，切换协议重试（%s -> 下一个）", protocol)
+                    continue
+                return response
             except Exception as error:
                 if protocol == protocols[-1] or not self._fallback_allowed(error):
                     self._raise_call_error(protocol, error)
@@ -316,6 +324,9 @@ class ModelGateway:
                         sent = True
                     yield text
                 self._log_stream("model_stream_total", protocol, started, "success")
+                if not sent and protocol != protocols[-1]:
+                    logger.warning("模型流式返回空内容，切换协议重试（%s -> 下一个）", protocol)
+                    continue
                 return
             except Exception as error:
                 self._log_stream("model_stream_total", protocol, started, "error")
@@ -342,6 +353,9 @@ class ModelGateway:
                             sent = True
                         yield text
                 self._log_stream("model_stream_total", protocol, started, "success")
+                if not sent and protocol != protocols[-1]:
+                    logger.warning("模型流式返回空内容，切换协议重试（%s -> 下一个）", protocol)
+                    continue
                 return
             except Exception as error:
                 self._log_stream("model_stream_total", protocol, started, "error")
