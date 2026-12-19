@@ -1,28 +1,16 @@
 import { useEffect, useState } from 'react'
 import { Check, LoaderCircle, X } from 'lucide-react'
 import { api, type EmbeddingSettings, type ModelSettings } from '../lib/api'
+import {
+  defaultEmbeddingSettings,
+  defaultModelSettings,
+  frontendRuntime,
+  mergeEmbeddingSettings,
+  mergeModelSettings,
+} from '../lib/modelDefaults'
 
 type Props = { onClose: () => void }
 type SettingsTab = 'chat' | 'embedding'
-
-const defaultModelSettings: ModelSettings = {
-  base_url: '',
-  model: '',
-  api_mode: 'auto',
-  has_api_key: false,
-}
-
-const defaultEmbeddingSettings: EmbeddingSettings = {
-  provider: 'local',
-  openrouter_url: 'https://openrouter.ai/api/v1',
-  openrouter_model: '',
-  has_api_key: false,
-  local_model_path: 'embed_model',
-  local_device: 'auto',
-  local_batch_size: 16,
-  vector_enabled: false,
-  retrieval_mode: 'bm25',
-}
 
 export default function ModelSettingsModal({ onClose }: Props) {
   const [activeTab, setActiveTab] = useState<SettingsTab>('chat')
@@ -41,8 +29,9 @@ export default function ModelSettingsModal({ onClose }: Props) {
   useEffect(() => {
     void Promise.all([api.getModelSettings(), api.getEmbeddingSettings()])
       .then(([modelSettings, embeddingSettings]) => {
-        setSettings(modelSettings)
-        setEmbedding(embeddingSettings)
+        // 后端返回值优先；只有字段为空时才使用当前前端运行环境的兜底值。
+        setSettings(mergeModelSettings(modelSettings))
+        setEmbedding(mergeEmbeddingSettings(embeddingSettings))
       })
       .catch(e => setError(e instanceof Error ? e.message : '设置读取失败'))
   }, [])
@@ -71,7 +60,7 @@ export default function ModelSettingsModal({ onClose }: Props) {
         ...embedding,
         openrouter_api_key: embeddingApiKey,
       })
-      setEmbedding(saved)
+      setEmbedding(mergeEmbeddingSettings(saved))
       setEmbeddingApiKey('')
       setEmbeddingMessage('Embedding 设置已保存；请测试连接并确认向量索引与当前模型一致。')
     } catch (e) {
@@ -100,6 +89,11 @@ export default function ModelSettingsModal({ onClose }: Props) {
   return <div className="settings-overlay" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget) onClose() }}>
     <section className="settings-dialog" role="dialog" aria-modal="true" aria-labelledby="model-settings-title">
       <header className="settings-header"><div><span className="settings-eyebrow">连接配置</span><h2 id="model-settings-title">模型与检索设置</h2></div><button className="icon-button" onClick={onClose} aria-label="关闭"><X size={19} /></button></header>
+
+      <div className="settings-runtime-notice" role="status">
+        当前前端环境：<strong>{frontendRuntime === 'vercel' ? 'Vercel 线上' : '本地开发/桌面版'}</strong>。
+        默认聊天地址：<code>{settings.base_url}</code>
+      </div>
 
       <div className="settings-tabs" role="tablist" aria-label="模型配置类型">
         <button
@@ -135,7 +129,7 @@ export default function ModelSettingsModal({ onClose }: Props) {
           <input value={settings.base_url} onChange={e => setSettings({ ...settings, base_url: e.target.value })} placeholder="https://api.example.com/v1" autoComplete="url" />
         </label>
         <label className="settings-field">模型名称
-          <input value={settings.model} onChange={e => setSettings({ ...settings, model: e.target.value })} placeholder="例如 deepseek-chat 或 gpt-4.1" autoComplete="off" />
+          <input value={settings.model} onChange={e => setSettings({ ...settings, model: e.target.value })} placeholder="例如 nvidia/nemotron-3.5-super-vl:free" autoComplete="off" />
         </label>
         <label className="settings-field">API Key <span className="settings-hint">{settings.has_api_key ? '已配置；留空则保留原密钥' : '密钥只发送到本地后端，不会回显'}</span>
           <input type="password" value={apiKey} onChange={e => setApiKey(e.target.value)} placeholder={settings.has_api_key ? '留空以继续使用当前密钥' : '输入聊天模型 API Key'} autoComplete="new-password" />
@@ -150,7 +144,7 @@ export default function ModelSettingsModal({ onClose }: Props) {
         <div className="settings-actions"><button className="settings-save" onClick={saveAndTest} disabled={busy || !settings.base_url || !settings.model}>{busy && <LoaderCircle className="spin" size={15} />}{busy ? '处理中…' : '保存并测试聊天模型'}</button></div>
         {message && <div className="settings-result success"><Check size={15} />{message}</div>}
         {error && <div className="settings-result failure">{error}</div>}
-        <div className="settings-note">聊天模型设置仅保存在当前后端进程中；重启后会恢复 .env 默认配置。这里不会修改 Embedding 模型配置。</div>
+        <div className="settings-note">本地默认使用 Air Outer（Responses）；Vercel 默认使用 OpenRouter（Chat Completions）。聊天模型设置仅保存在当前后端进程中；重启后会恢复后端 .env 默认配置。</div>
       </section>}
 
       {activeTab === 'embedding' && <section id="embedding-panel" className="settings-section embedding-settings settings-tab-panel" role="tabpanel" aria-labelledby="embedding-tab">
