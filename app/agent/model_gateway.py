@@ -80,6 +80,34 @@ class _ResponseBuilder:
                 entry["name"] += getattr(function, "name", None) or ""
                 entry["arguments"] += getattr(function, "arguments", None) or ""
 
+    def add_response(self, response: Any) -> None:
+        """解析非流式 API 返回的完整响应对象。"""
+        if self.protocol == "responses":
+            self.output_items = list(getattr(response, "output", None) or [])
+            text = getattr(response, "output_text", None)
+            if isinstance(text, str) and text:
+                self.text_parts.append(text)
+            return
+
+        choices = getattr(response, "choices", None) or []
+        if not choices:
+            return
+        message = getattr(choices[0], "message", None)
+        if message is None:
+            return
+        content = getattr(message, "content", None)
+        if isinstance(content, str) and content:
+            self.text_parts.append(content)
+        for call in getattr(message, "tool_calls", None) or []:
+            function = getattr(call, "function", None)
+            if function is None:
+                continue
+            self.calls[len(self.calls)] = {
+                "id": getattr(call, "id", "") or "",
+                "name": getattr(function, "name", "") or "",
+                "arguments": getattr(function, "arguments", "") or "{}",
+            }
+
     def build(self) -> ModelResponse:
         if self.protocol == "responses":
             calls = tuple(
@@ -225,8 +253,16 @@ class ModelGateway:
     def _protocols(self) -> list[str]:
         return ["responses", "chat_completions"] if self.api_mode == "auto" else [self.api_mode]
 
-    def _request(self, protocol: str, messages: list[dict], tools=None, tool_choice=None) -> dict[str, Any]:
-        # 中转可能只接受 stream=true。非流式业务也先读取事件，再组装 ModelResponse。
+    def _request(
+        self,
+        protocol: str,
+        messages: list[dict],
+        tools=None,
+        tool_choice=None,
+        *,
+        stream: bool = True,
+    ) -> dict[str, Any]:
+        # 最终回答需要流式输出；意图识别等完整结果请求使用 stream=false。
         logger.info(
             "model_request protocol=%s model=%s tools=%d tool_choice=%s",
             protocol,
@@ -234,7 +270,7 @@ class ModelGateway:
             len(tools or []),
             tool_choice,
         )
-        request: dict[str, Any] = {"model": self.model, "stream": True}
+        request: dict[str, Any] = {"model": self.model, "stream": stream}
         if protocol == "responses":
             request["input"] = self._to_responses_input(messages)
             if tools is not None:
@@ -260,11 +296,13 @@ class ModelGateway:
         protocols = self._protocols()
         for protocol in protocols:
             try:
-                request = self._request(protocol, messages, tools, tool_choice)
+                request = self._request(
+                    protocol, messages, tools, tool_choice, stream=False
+                )
                 endpoint = client.responses if protocol == "responses" else client.chat.completions
                 builder = _ResponseBuilder(protocol)
-                for event in endpoint.create(**request):
-                    builder.add(event)
+                raw_response = endpoint.create(**request)
+                builder.add_response(raw_response)
                 response = builder.build()
                 if not response.content and not response.tool_calls and protocol != protocols[-1]:
                     logger.warning("模型返回空结果，切换协议重试（%s -> 下一个）", protocol)
@@ -282,13 +320,13 @@ class ModelGateway:
         protocols = self._protocols()
         for protocol in protocols:
             try:
-                request = self._request(protocol, messages, tools, tool_choice)
+                request = self._request(
+                    protocol, messages, tools, tool_choice, stream=False
+                )
                 endpoint = client.responses if protocol == "responses" else client.chat.completions
                 builder = _ResponseBuilder(protocol)
-                stream = await endpoint.create(**request)
-                async with stream:
-                    async for event in stream:
-                        builder.add(event)
+                raw_response = await endpoint.create(**request)
+                builder.add_response(raw_response)
                 response = builder.build()
                 if not response.content and not response.tool_calls and protocol != protocols[-1]:
                     logger.warning("模型返回空结果，切换协议重试（%s -> 下一个）", protocol)

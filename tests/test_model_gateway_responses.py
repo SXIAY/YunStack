@@ -1,5 +1,5 @@
 from types import SimpleNamespace
-from unittest.mock import Mock
+from unittest.mock import AsyncMock, Mock
 
 from app.agent.air_outer import CLIENT_HEADERS, headers_for_base_url
 from app.agent.model_gateway import ModelGateway
@@ -13,13 +13,17 @@ def make_gateway():
 
 def test_complete_uses_responses_api_and_converts_tool_call():
     gateway = make_gateway()
-    gateway._client.responses.create.return_value = [
-        SimpleNamespace(
-            type="response.output_item.done",
-            item=SimpleNamespace(type="function_call", call_id="call-1", name="lookup", arguments='{"q":"x"}'),
-        ),
-        SimpleNamespace(type="response.completed", response=SimpleNamespace(output=[])),
-    ]
+    gateway._client.responses.create.return_value = SimpleNamespace(
+        output=[
+            SimpleNamespace(
+                type="function_call",
+                call_id="call-1",
+                name="lookup",
+                arguments='{"q":"x"}',
+            ),
+        ],
+        output_text="",
+    )
     messages = [{"role": "user", "content": "find x"}]
     tools = [{"type": "function", "function": {"name": "lookup", "description": "find", "parameters": {"type": "object"}}}]
 
@@ -29,17 +33,17 @@ def test_complete_uses_responses_api_and_converts_tool_call():
     assert sent["input"] == [{"role": "user", "content": "find x"}]
     assert sent["tools"] == [{"type": "function", "name": "lookup", "description": "find", "parameters": {"type": "object"}}]
     assert sent["tool_choice"] == {"type": "function", "name": "lookup"}
-    assert sent["stream"] is True
+    assert sent["stream"] is False
     assert result.tool_calls[0].id == "call-1"
     assert result.tool_calls[0].name == "lookup"
 
 
 def test_complete_converts_tool_history_for_responses():
     gateway = make_gateway()
-    gateway._client.responses.create.return_value = [
-        SimpleNamespace(type="response.output_text.delta", delta="done"),
-        SimpleNamespace(type="response.completed", response=SimpleNamespace(output=[])),
-    ]
+    gateway._client.responses.create.return_value = SimpleNamespace(
+        output=[],
+        output_text="done",
+    )
     messages = [
         {"role": "assistant", "content": None, "tool_calls": [{"id": "call-1", "type": "function", "function": {"name": "lookup", "arguments": "{}"}}]},
         {"role": "tool", "tool_call_id": "call-1", "content": "result"},
@@ -51,6 +55,33 @@ def test_complete_converts_tool_history_for_responses():
         {"type": "function_call", "call_id": "call-1", "name": "lookup", "arguments": "{}"},
         {"type": "function_call_output", "call_id": "call-1", "output": "result"},
     ]
+
+
+def test_acomplete_uses_non_streaming_responses_response():
+    gateway = make_gateway()
+    gateway._async_client = SimpleNamespace(responses=SimpleNamespace(create=AsyncMock(return_value=
+        SimpleNamespace(output=[SimpleNamespace(
+            type="function_call",
+            call_id="call-2",
+            name="lookup",
+            arguments='{"q":"async"}',
+        )], output_text="")
+    )))
+
+    import asyncio
+
+    result = asyncio.run(
+        gateway.acomplete(
+            [{"role": "user", "content": "find async"}],
+            tools=[{"type": "function", "function": {"name": "lookup"}}],
+            tool_choice={"type": "function", "function": {"name": "lookup"}},
+        )
+    )
+
+    sent = gateway._async_client.responses.create.call_args.kwargs
+    assert sent["stream"] is False
+    assert result.tool_calls[0].id == "call-2"
+    assert result.tool_calls[0].arguments == '{"q":"async"}'
 
 
 def test_stream_text_yields_responses_text_deltas():
@@ -70,22 +101,26 @@ def test_auto_falls_back_to_chat_completions_when_responses_is_missing():
     missing_endpoint = RuntimeError("route not found")
     missing_endpoint.status_code = 404
     gateway._client.responses.create.side_effect = missing_endpoint
-    gateway._client.chat = SimpleNamespace(completions=SimpleNamespace(create=Mock(return_value=[
-        SimpleNamespace(choices=[SimpleNamespace(delta=SimpleNamespace(content="fallback works"))]),
-    ])))
+    gateway._client.chat = SimpleNamespace(completions=SimpleNamespace(create=Mock(return_value=
+        SimpleNamespace(choices=[SimpleNamespace(
+            message=SimpleNamespace(content="fallback works", tool_calls=[]),
+        )])
+    )))
 
     result = gateway.complete([{"role": "user", "content": "hello"}])
 
     assert result.content == "fallback works"
-    assert gateway._client.chat.completions.create.call_args.kwargs["stream"] is True
+    assert gateway._client.chat.completions.create.call_args.kwargs["stream"] is False
 
 
 def test_explicit_chat_completions_mode_skips_responses():
     gateway = make_gateway()
     gateway.api_mode = "chat_completions"
-    gateway._client.chat = SimpleNamespace(completions=SimpleNamespace(create=Mock(return_value=[
-        SimpleNamespace(choices=[SimpleNamespace(delta=SimpleNamespace(content="chat protocol"))]),
-    ])))
+    gateway._client.chat = SimpleNamespace(completions=SimpleNamespace(create=Mock(return_value=
+        SimpleNamespace(choices=[SimpleNamespace(
+            message=SimpleNamespace(content="chat protocol", tool_calls=[]),
+        )])
+    )))
 
     result = gateway.complete([{"role": "user", "content": "hello"}])
 
