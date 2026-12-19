@@ -431,8 +431,9 @@ class ModelGateway:
     @staticmethod
     def _to_responses_tool_choice(choice: str | dict) -> str | dict:
         if isinstance(choice, dict) and choice.get("type") == "function":
-            name = choice.get("function", {}).get("name")
-            if name:
-                return {"type": "function", "name": name}
+            # Air Outer 的 Responses 兼容层将 tool_choice 定义为字符串，
+            # 不接受 OpenAI 原生 Responses API 的对象形式
+            # {"type": "function", "name": "..."}。这里使用 required
+            # 继续强制模型调用函数；当前意图解析请求只有一个函数工具。
+            return "required"
         return choice
-

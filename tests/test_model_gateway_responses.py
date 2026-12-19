@@ -32,7 +32,7 @@ def test_complete_uses_responses_api_and_converts_tool_call():
     sent = gateway._client.responses.create.call_args.kwargs
     assert sent["input"] == [{"role": "user", "content": "find x"}]
     assert sent["tools"] == [{"type": "function", "name": "lookup", "description": "find", "parameters": {"type": "object"}}]
-    assert sent["tool_choice"] == {"type": "function", "name": "lookup"}
+    assert sent["tool_choice"] == "required"
     assert sent["stream"] is False
     assert result.tool_calls[0].id == "call-1"
     assert result.tool_calls[0].name == "lookup"
