@@ -1,10 +1,15 @@
 {
-  "$schema": "https://openapi.vercel.sh/vercel.json",
-  "functions": {
-    "app/main.py": {
-      "maxDuration": 300,
-      "includeFiles": "{data/course/chunks.json,data/course/chroma_db/**,data/course/chroma_db_openrouter/**}",
-      "excludeFiles": "{tests/**,scripts/**,harness/**,docs/**,frontend/**,build/**,data/course/raw/**,data/course/processed/**,data/course/embedding/**,data/course/chunk_audit_report.json,data/course/inventory.json,data/course/retrieval_cases.json}"
-    }
-  }
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://yun-stack-backend.vercel.app/api/:path*"
+    },
+    {
+      "source": "/health",
+      "destination": "https://yun-stack-backend.vercel.app/health"
+    },
+    { "source": "/chat", "destination": "/index.html" },
+    { "source": "/chat/:session_id", "destination": "/index.html" },
+    { "source": "/practice", "destination": "/index.html" }
+  ]
 }
