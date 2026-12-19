@@ -11,7 +11,7 @@ import chromadb
 from rank_bm25 import BM25Okapi
 
 from app.agent.embeddings import EmbeddingError, embed_query, get_embedding_manifest
-from app.runtime_paths import is_frozen, resource_path, user_data_path
+from app.runtime_paths import is_frozen, is_vercel, resource_path, user_data_path
 
 logger = logging.getLogger(__name__)
 
@@ -26,7 +26,7 @@ def _chroma_paths(provider: str) -> tuple[Path, Path]:
     resource = resource_path("data", "course", f"chroma_db{suffix}")
     writable = (
         user_data_path("course", f"chroma_db{suffix}")
-        if is_frozen()
+        if is_frozen() or is_vercel()
         else resource
     )
     return resource, writable
@@ -122,9 +122,9 @@ def _load_vector_collection_cached(
     """按 provider、课件版本和模型配置加载并校验对应的 Chroma 集合。"""
     resource_path, chroma_path = _chroma_paths(current_provider)
 
-    if is_frozen() and not chroma_path.exists():
+    if (is_frozen() or is_vercel()) and not chroma_path.exists():
         if not resource_path.is_dir():
-            raise FileNotFoundError(f"打包资源中找不到 Chroma 数据库：{resource_path}")
+            raise FileNotFoundError(f"只读资源中找不到 Chroma 数据库：{resource_path}")
         chroma_path.parent.mkdir(parents=True, exist_ok=True)
         shutil.copytree(resource_path, chroma_path)
 

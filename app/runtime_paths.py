@@ -7,6 +7,7 @@ PyInstaller onedir 模式下：
 """
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
@@ -16,6 +17,11 @@ from dotenv import load_dotenv
 def is_frozen() -> bool:
     """判断当前进程是否由 PyInstaller 运行。"""
     return bool(getattr(sys, "frozen", False))
+
+
+def is_vercel() -> bool:
+    """判断当前进程是否运行在 Vercel Functions。"""
+    return os.getenv("VERCEL", "").strip() == "1"
 
 
 def project_root() -> Path:
@@ -43,7 +49,13 @@ def resource_path(*parts: str) -> Path:
 
 
 def user_data_root() -> Path:
-    """返回可写用户数据目录。"""
+    """返回可写用户数据目录。
+
+    Vercel Function 的项目目录只读，因此临时文件放在 /tmp。注意：
+    Vercel 的 /tmp 不是持久化存储，正式用户数据应迁移到托管数据库。
+    """
+    if is_vercel():
+        return Path(os.getenv("TMPDIR", "/tmp")) / "yunstack-data"
     return executable_root() / "data"
 
 

@@ -1,10 +1,12 @@
 import json
 import logging
+import os
 import time
 from pathlib import Path
 from contextlib import aclosing, asynccontextmanager
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
@@ -87,6 +89,24 @@ app = FastAPI(
     title="YunStackAgent",
     description="云计算期末复习Agent",
     version="1.0",
+)
+
+# 前端和后端是两个独立的 Vercel 项目时，浏览器跨域请求需要允许前端域名。
+# 可在 Vercel 后端项目中用逗号分隔的 CORS_ALLOWED_ORIGINS 覆盖默认值。
+cors_allowed_origins = [
+    origin.strip()
+    for origin in os.getenv(
+        "CORS_ALLOWED_ORIGINS",
+        "https://yun-stack.vercel.app,http://localhost:5173",
+    ).split(",")
+    if origin.strip()
+]
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=cors_allowed_origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 
