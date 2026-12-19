@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# 环境变量和密钥
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# 测试与工具缓存
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+
+# 编辑器
+.vscode/
+.idea/
+.DS_Store# Python packaging output
+build/
+dist/
+*.spec
+
+# Desktop runtime data and logs
+*.log
+
+# Local application database
+data/yunstack.sqlite3
