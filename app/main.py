@@ -482,7 +482,15 @@ async def test_model_settings():
         ])
     except Exception as error:
         raise HTTPException(status_code=502, detail=str(error)) from error
-    return {"ok": True, "reply": result.content or "模型已响应"}
+
+    # 模型测试必须确认确实收到了可用内容，不能把空响应伪装成成功。
+    # 目前测试请求不携带工具，因此只接受文本作为成功标志。
+    if not result.content:
+        raise HTTPException(
+            status_code=502,
+            detail="模型返回了空响应，请检查接口协议、模型名称或中转兼容性。",
+        )
+    return {"ok": True, "reply": result.content}
 
 
 def create_agent() -> YunStackAgent:

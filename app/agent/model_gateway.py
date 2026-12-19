@@ -118,8 +118,11 @@ class _ResponseBuilder:
                 for item in self.output_items if getattr(item, "type", None) == "function_call"
             )
             if not calls and not self.text_parts:
-                logger.error(
-                    "responses 协议未解析出工具调用或文本：event_types=%s output_types=%s",
+                # 某些 OpenAI 兼容中转会对 /responses 返回 HTTP 200，
+                # 但不给出可解析的 output。auto/responses 模式会随后回退到
+                # /chat/completions，因此这里是协议兼容性告警，不是最终调用失败。
+                logger.warning(
+                    "responses 协议返回空结果：event_types=%s output_types=%s",
                     sorted(set(self.event_types)),
                     [getattr(item, "type", None) for item in self.output_items],
                 )
@@ -309,10 +312,22 @@ class ModelGateway:
                 raw_response = endpoint.create(**request)
                 builder.add_response(raw_response)
                 response = builder.build()
-                if not response.content and not response.tool_calls and protocol != protocols[-1]:
-                    logger.warning("模型返回空结果，切换协议重试（%s -> 下一个）", protocol)
-                    continue
+                logger.info(
+                    "model_response protocol=%s content_length=%d tool_calls=%d",
+                    protocol,
+                    len(response.content or ""),
+                    len(response.tool_calls),
+                )
+                if not response.content and not response.tool_calls:
+                    if protocol != protocols[-1]:
+                        logger.warning("模型返回空结果，切换协议重试（%s -> 下一个）", protocol)
+                        continue
+                    raise ModelGatewayError(
+                        f"模型通过 {protocol} 协议返回了空响应，请检查中转协议兼容性或模型配置。"
+                    )
                 return response
+            except ModelGatewayError:
+                raise
             except Exception as error:
                 if protocol == protocols[-1] or not self._fallback_allowed(error):
                     self._raise_call_error(protocol, error)
@@ -333,10 +348,22 @@ class ModelGateway:
                 raw_response = await endpoint.create(**request)
                 builder.add_response(raw_response)
                 response = builder.build()
-                if not response.content and not response.tool_calls and protocol != protocols[-1]:
-                    logger.warning("模型返回空结果，切换协议重试（%s -> 下一个）", protocol)
-                    continue
+                logger.info(
+                    "model_response protocol=%s content_length=%d tool_calls=%d",
+                    protocol,
+                    len(response.content or ""),
+                    len(response.tool_calls),
+                )
+                if not response.content and not response.tool_calls:
+                    if protocol != protocols[-1]:
+                        logger.warning("模型返回空结果，切换协议重试（%s -> 下一个）", protocol)
+                        continue
+                    raise ModelGatewayError(
+                        f"模型通过 {protocol} 协议返回了空响应，请检查中转协议兼容性或模型配置。"
+                    )
                 return response
+            except ModelGatewayError:
+                raise
             except Exception as error:
                 if protocol == protocols[-1] or not self._fallback_allowed(error):
                     self._raise_call_error(protocol, error)

@@ -1,8 +1,10 @@
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock
 
+import pytest
+
 from app.agent.air_outer import CLIENT_HEADERS, headers_for_base_url
-from app.agent.model_gateway import ModelGateway
+from app.agent.model_gateway import ModelGateway, ModelGatewayError
 
 
 def make_gateway():
@@ -168,3 +170,37 @@ def test_configure_removes_headers_from_previous_relay():
     assert gateway._async_client._custom_headers == {}
 
     gateway._client.close()
+
+
+def test_complete_raises_when_all_protocols_return_empty():
+    gateway = make_gateway()
+    gateway._client.chat = SimpleNamespace(
+        completions=SimpleNamespace(
+            create=Mock(return_value=SimpleNamespace(choices=[]))
+        )
+    )
+    gateway._client.responses.create.return_value = SimpleNamespace(
+        output=[], output_text=""
+    )
+
+    with pytest.raises(ModelGatewayError, match="返回了空响应"):
+        gateway.complete([{"role": "user", "content": "hello"}])
+
+
+def test_acomplete_raises_when_all_protocols_return_empty():
+    gateway = make_gateway()
+    gateway._async_client = SimpleNamespace(
+        responses=SimpleNamespace(
+            create=AsyncMock(return_value=SimpleNamespace(output=[], output_text=""))
+        ),
+        chat=SimpleNamespace(
+            completions=SimpleNamespace(
+                create=AsyncMock(return_value=SimpleNamespace(choices=[]))
+            )
+        ),
+    )
+
+    import asyncio
+
+    with pytest.raises(ModelGatewayError, match="返回了空响应"):
+        asyncio.run(gateway.acomplete([{"role": "user", "content": "hello"}]))
