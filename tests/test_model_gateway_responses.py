@@ -96,6 +96,21 @@ def test_stream_text_yields_responses_text_deltas():
     assert gateway._client.responses.create.call_args.kwargs["stream"] is True
 
 
+def test_explicit_responses_falls_back_to_chat_completions_when_empty():
+    gateway = make_gateway()
+    gateway._client.responses.create.return_value = SimpleNamespace(output=[], output_text="")
+    gateway._client.chat = SimpleNamespace(completions=SimpleNamespace(create=Mock(return_value=
+        SimpleNamespace(choices=[SimpleNamespace(
+            message=SimpleNamespace(content="fallback works", tool_calls=[]),
+        )])
+    )))
+
+    result = gateway.complete([{"role": "user", "content": "hello"}])
+
+    assert result.content == "fallback works"
+    assert gateway._client.chat.completions.create.call_args.kwargs["stream"] is False
+
+
 def test_auto_falls_back_to_chat_completions_when_responses_is_missing():
     gateway = make_gateway()
     missing_endpoint = RuntimeError("route not found")

@@ -251,7 +251,11 @@ class ModelGateway:
         ))
 
     def _protocols(self) -> list[str]:
-        return ["responses", "chat_completions"] if self.api_mode == "auto" else [self.api_mode]
+        if self.api_mode in {"auto", "responses"}:
+            # 部分 OpenAI 兼容中转可以访问 /responses，但对工具调用的
+            # 返回格式不完整；Responses 为空时用同一模型回退到 Chat Completions。
+            return ["responses", "chat_completions"]
+        return ["chat_completions"]
 
     def _request(
         self,
@@ -263,13 +267,6 @@ class ModelGateway:
         stream: bool = True,
     ) -> dict[str, Any]:
         # 最终回答需要流式输出；意图识别等完整结果请求使用 stream=false。
-        logger.info(
-            "model_request protocol=%s model=%s tools=%d tool_choice=%s",
-            protocol,
-            self.model,
-            len(tools or []),
-            tool_choice,
-        )
         request: dict[str, Any] = {"model": self.model, "stream": stream}
         if protocol == "responses":
             request["input"] = self._to_responses_input(messages)
@@ -283,6 +280,14 @@ class ModelGateway:
                 request["tools"] = tools
             if tool_choice is not None:
                 request["tool_choice"] = tool_choice
+        logger.info(
+            "model_request protocol=%s model=%s tools=%d tool_choice=%s stream=%s",
+            protocol,
+            self.model,
+            len(tools or []),
+            request.get("tool_choice"),
+            stream,
+        )
         return request
 
     @staticmethod
