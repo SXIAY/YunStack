@@ -204,3 +204,33 @@ def test_acomplete_raises_when_all_protocols_return_empty():
 
     with pytest.raises(ModelGatewayError, match="返回了空响应"):
         asyncio.run(gateway.acomplete([{"role": "user", "content": "hello"}]))
+
+
+def test_waf_challenge_page_is_reported_as_ip_block():
+    """中转前置 WAF 返回 HTTP 200 + HTML 校验页时，必须直接报错而不是回退协议。"""
+    from app.agent.model_gateway import _waf_challenge
+
+    waf_page = (
+        '<!doctype html> <meta charset="UTF-8"> '
+        '<meta name="aliyun_waf_aa" content="ff92"> <title></title> <script>/* v2.0.1 */</script>'
+    )
+    assert _waf_challenge(waf_page) is True
+    assert _waf_challenge('{"choices": []}') is False
+
+    class _RawEndpoint:
+        """模拟 with_raw_response：HTTP 200，但响应体是 WAF 校验页。"""
+
+        def create(self, **kwargs):
+            return SimpleNamespace(
+                http_response=SimpleNamespace(status_code=200, headers={}, text=waf_page),
+                parse=lambda: SimpleNamespace(output=[], output_text=""),
+            )
+
+    gateway = make_gateway()
+    gateway._client.responses = SimpleNamespace(with_raw_response=_RawEndpoint())
+    gateway._client.chat = SimpleNamespace(completions=SimpleNamespace(create=Mock()))
+
+    with pytest.raises(ModelGatewayError, match="WAF"):
+        gateway.complete([{"role": "user", "content": "hello"}])
+
+    gateway._client.chat.completions.create.assert_not_called()

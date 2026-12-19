@@ -1,14 +1,16 @@
-"""模型中转默认配置和供应商兼容逻辑。
+"""聊天模型默认配置和供应商兼容逻辑。
 
-项目支持任意 OpenAI 兼容中转。Air Outer 会校验客户端标识，因此只有它的
-地址会自动携带 ``originator: codex_cli_rs`` 请求头；其他中转不发送该标识。
+配置层根据 ``VERCEL=1`` 自动选择：
+- 本地/桌面：LOCAL_CHAT_*
+- Vercel：VERCEL_CHAT_*
+
+本模块只处理聊天模型，不读取 Embedding 配置。
 """
 
-import os
 from urllib.parse import urlparse
 
 from app.agent.model_gateway import ModelGateway
-from app.runtime_paths import load_environment
+from app.config import load_settings
 
 
 UPSTREAM_BASE_URL = "https://ps.air-outer.com/v1"
@@ -25,37 +27,22 @@ def headers_for_base_url(base_url: str) -> dict[str, str]:
 
 
 def create_model_gateway() -> ModelGateway:
-    """从项目环境变量创建默认网关，供任意 OpenAI 兼容中转使用。"""
-    load_environment()
-    api_key = (
-        os.getenv("MODEL_API_KEY", "").strip()
-        or os.getenv("AIR_OUTER_API_KEY", "").strip()
-        or os.getenv("OPENROUTER_API_KEY", "").strip()
-    )
-    base_url = (
-        os.getenv("MODEL_API_URL", "").strip()
-        or os.getenv("OPENROUTER_API_URL", "").strip()
-        or UPSTREAM_BASE_URL
-    )
-    model = (
-        os.getenv("MODEL_NAME", "").strip()
-        or os.getenv("OPENROUTER_MODEL", "").strip()
-        or MODEL
-    )
-    if not api_key:
-        raise ValueError("请先在项目 .env 中设置 MODEL_API_KEY 或 OPENROUTER_API_KEY。")
+    """根据运行环境创建聊天模型网关。
+
+    本地读取 LOCAL_CHAT_*，Vercel 读取 VERCEL_CHAT_*；具体选择已在
+    :func:`app.config.load_settings` 中完成。
+    """
+    config = load_settings()
+    if not config.CHAT_API_KEY:
+        prefix = "VERCEL_CHAT" if config.environment == "vercel" else "LOCAL_CHAT"
+        raise ValueError(f"请先配置 {prefix}_API_KEY。")
 
     return ModelGateway(
-        api_key=api_key,
-        base_url=base_url,
-        model=model,
-        api_mode=(
-            os.getenv("MODEL_API_MODE", "").strip()
-            or os.getenv("AIR_OUTER_API_MODE", "").strip()
-            or os.getenv("OPENAI_API_MODE", "").strip()
-            or "auto"
-        ),
-        default_headers=headers_for_base_url(base_url),
+        api_key=config.CHAT_API_KEY,
+        base_url=config.CHAT_API_URL or UPSTREAM_BASE_URL,
+        model=config.CHAT_MODEL or MODEL,
+        api_mode=config.CHAT_API_MODE or "auto",
+        default_headers=headers_for_base_url(config.CHAT_API_URL),
     )
 
 

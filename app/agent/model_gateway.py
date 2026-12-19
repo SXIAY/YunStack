@@ -90,6 +90,28 @@ def _body_of(error: Exception) -> str:
     return str(text)[:RAW_BODY_LOG_LIMIT] if text else ""
 
 
+WAF_SIGNATURES = ("aliyun_waf", "<!doctype html", "acw_sc__v2", "captcha")
+
+
+def _waf_challenge(text: str) -> bool:
+    """判断返回体是不是 WAF 的 JS 校验页，而不是接口响应。
+
+    中转前置的阿里云 WAF 会对机房 IP 返回 HTTP 200 + HTML 校验页，
+    SDK 解析不到 output/choices，表现成「模型返回空结果」。这种情况
+    换协议重试没有意义，必须直接报错并提示更换出口 IP 或中转。
+    """
+    head = (text or "")[:600].lower()
+    return any(signature in head for signature in WAF_SIGNATURES)
+
+
+def _waf_error(base_url: str) -> "ModelGatewayError":
+    return ModelGatewayError(
+        f"中转 {base_url} 返回了 WAF 校验页面（HTTP 200 的 HTML），"
+        "说明当前服务器出口 IP 被中转的风控拦截，模型请求没有真正发出。"
+        "请把后端部署到非机房 IP 的服务器、更换中转，或联系中转方加白名单。"
+    )
+
+
 class ModelGatewayError(RuntimeError):
     """模型服务调用异常。"""
 
@@ -478,6 +500,9 @@ class ModelGateway:
                 builder = _ResponseBuilder(protocol)
                 raw_response, raw_text, status, headers = self._call(endpoint, request)
                 self._log_raw(protocol, raw_text, status, headers)
+                if _waf_challenge(raw_text):
+                    logger.error("中转返回 WAF 校验页面（协议：%s），停止重试", protocol)
+                    raise _waf_error(self.base_url)
                 builder.add_response(raw_response)
                 response = builder.build()
                 logger.info(
@@ -502,7 +527,10 @@ class ModelGateway:
             except ModelGatewayError:
                 raise
             except Exception as error:
-                logger.error("模型调用异常（协议：%s）原始响应：%s", protocol, _body_of(error))
+                error_body = _body_of(error)
+                logger.error("模型调用异常（协议：%s）原始响应：%s", protocol, error_body)
+                if _waf_challenge(error_body):
+                    raise _waf_error(self.base_url) from error
                 if protocol == protocols[-1] or not self._fallback_allowed(error):
                     self._raise_call_error(protocol, error)
         raise ModelGatewayError("模型中转尚未配置。")
@@ -521,6 +549,9 @@ class ModelGateway:
                 builder = _ResponseBuilder(protocol)
                 raw_response, raw_text, status, headers = await self._acall(endpoint, request)
                 self._log_raw(protocol, raw_text, status, headers)
+                if _waf_challenge(raw_text):
+                    logger.error("中转返回 WAF 校验页面（协议：%s），停止重试", protocol)
+                    raise _waf_error(self.base_url)
                 builder.add_response(raw_response)
                 response = builder.build()
                 logger.info(
@@ -545,7 +576,10 @@ class ModelGateway:
             except ModelGatewayError:
                 raise
             except Exception as error:
-                logger.error("模型调用异常（协议：%s）原始响应：%s", protocol, _body_of(error))
+                error_body = _body_of(error)
+                logger.error("模型调用异常（协议：%s）原始响应：%s", protocol, error_body)
+                if _waf_challenge(error_body):
+                    raise _waf_error(self.base_url) from error
                 if protocol == protocols[-1] or not self._fallback_allowed(error):
                     self._raise_call_error(protocol, error)
         raise ModelGatewayError("模型中转尚未配置。")
@@ -574,6 +608,7 @@ class ModelGateway:
                     "response_headers": headers,
                     "raw_body": raw_text[:2000],
                     "upstream_message": _upstream_message(_safe_json(raw_text)),
+                    "waf_challenge": _waf_challenge(raw_text),
                 })
             except Exception as error:
                 entry.update({
@@ -615,6 +650,10 @@ class ModelGateway:
                 return
             except Exception as error:
                 self._log_stream("model_stream_total", protocol, started, "error")
+                error_body = _body_of(error)
+                if _waf_challenge(error_body):
+                    logger.error("中转返回 WAF 校验页面（协议：%s），停止重试", protocol)
+                    raise _waf_error(self.base_url) from error
                 if sent or protocol == protocols[-1] or not self._fallback_allowed(error):
                     self._raise_call_error(protocol, error)
 
@@ -644,6 +683,10 @@ class ModelGateway:
                 return
             except Exception as error:
                 self._log_stream("model_stream_total", protocol, started, "error")
+                error_body = _body_of(error)
+                if _waf_challenge(error_body):
+                    logger.error("中转返回 WAF 校验页面（协议：%s），停止重试", protocol)
+                    raise _waf_error(self.base_url) from error
                 if sent or protocol == protocols[-1] or not self._fallback_allowed(error):
                     self._raise_call_error(protocol, error)
 

@@ -44,16 +44,49 @@ class EmbeddingRuntimeConfig:
     local_batch_size: int
 
 
+def _setting_first(*names: str, default: object = "") -> object:
+    """读取配置对象中第一个非空值，兼容新旧 Settings/测试替身。"""
+    for name in names:
+        value = getattr(settings, name, None)
+        if value is not None and (not isinstance(value, str) or value.strip()):
+            return value.strip() if isinstance(value, str) else value
+    return default
+
+
 def _config_from_settings() -> EmbeddingRuntimeConfig:
-    """从环境配置构造默认值；getattr 也兼容旧的单元测试替身。"""
+    """读取配置层已经按环境选好的 Embedding 配置。
+
+    优先使用运行时别名（EMBEDDING_*），它代表当前环境；同时保留
+    LOCAL_/VERCEL_ 字段回退，方便单元测试和外部宿主直接构造配置对象。
+    """
     return EmbeddingRuntimeConfig(
-        provider=getattr(settings, "EMBEDDING_PROVIDER", "local"),
-        openrouter_url=getattr(settings, "EMBEDDING_OPENROUTER_URL", "https://openrouter.ai/api/v1"),
-        openrouter_api_key=getattr(settings, "EMBEDDING_OPENROUTER_API_KEY", ""),
-        openrouter_model=getattr(settings, "EMBEDDING_OPENROUTER_MODEL", ""),
-        local_model_path=getattr(settings, "LOCAL_EMBEDDING_MODEL_PATH", ""),
-        local_device=getattr(settings, "LOCAL_EMBEDDING_DEVICE", "auto"),
-        local_batch_size=getattr(settings, "LOCAL_EMBEDDING_BATCH_SIZE", 16),
+        provider=str(_setting_first(
+            "EMBEDDING_PROVIDER",
+            "LOCAL_EMBEDDING_PROVIDER",
+            "VERCEL_EMBEDDING_PROVIDER",
+            default="local",
+        )).lower(),
+        openrouter_url=str(_setting_first(
+            "EMBEDDING_OPENROUTER_URL",
+            "LOCAL_EMBEDDING_API_URL",
+            "VERCEL_EMBEDDING_API_URL",
+            default="https://openrouter.ai/api/v1",
+        )).rstrip("/"),
+        openrouter_api_key=str(_setting_first(
+            "EMBEDDING_OPENROUTER_API_KEY",
+            "LOCAL_EMBEDDING_API_KEY",
+            "VERCEL_EMBEDDING_API_KEY",
+            default="",
+        )),
+        openrouter_model=str(_setting_first(
+            "EMBEDDING_OPENROUTER_MODEL",
+            "LOCAL_EMBEDDING_MODEL",
+            "VERCEL_EMBEDDING_MODEL",
+            default="",
+        )),
+        local_model_path=str(_setting_first("LOCAL_EMBEDDING_MODEL_PATH", default="")),
+        local_device=str(_setting_first("LOCAL_EMBEDDING_DEVICE", default="auto")),
+        local_batch_size=int(_setting_first("LOCAL_EMBEDDING_BATCH_SIZE", default=16)),
     )
 
 
@@ -117,6 +150,11 @@ def configure_embedding(
     except ImportError:
         pass
     return _embedding_runtime_config
+
+
+def _embedding_env_prefix() -> str:
+    """返回当前运行环境对应的 Embedding 变量前缀。"""
+    return "VERCEL" if getattr(settings, "environment", "local") == "vercel" else "LOCAL"
 
 
 def _local_model_path() -> Path:
@@ -269,11 +307,11 @@ def _embed_openrouter(texts: list[str]) -> list[list[float]]:
     runtime_config = get_embedding_runtime_config()
     model = runtime_config.openrouter_model
     if not runtime_config.openrouter_api_key:
-        raise EmbeddingError("缺少 EMBEDDING_OPENROUTER_API_KEY 配置。")
+        raise EmbeddingError(f"缺少 {_embedding_env_prefix()}_EMBEDDING_API_KEY 配置。")
     if not runtime_config.openrouter_url:
-        raise EmbeddingError("缺少 EMBEDDING_OPENROUTER_URL 配置。")
+        raise EmbeddingError(f"缺少 {_embedding_env_prefix()}_EMBEDDING_API_URL 配置。")
     if not model:
-        raise EmbeddingError("缺少 EMBEDDING_OPENROUTER_MODEL 配置。")
+        raise EmbeddingError(f"缺少 {_embedding_env_prefix()}_EMBEDDING_MODEL 配置。")
     normalized_texts = [_normalize_embedding_text(text) for text in texts]
 
     try:

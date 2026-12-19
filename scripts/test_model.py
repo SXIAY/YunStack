@@ -1,7 +1,7 @@
 """测试当前配置的 OpenAI 兼容中转。
 
-脚本会依次列出可用模型并发送一条真实消息。支持项目 .env 中的
-MODEL_* 配置，也兼容原有的 OPENROUTER_* / AIR_OUTER_* 配置。
+脚本会依次列出可用模型并发送一条真实消息。配置层会根据
+VERCEL=1 自动选择 VERCEL_CHAT_*；本地/桌面自动选择 LOCAL_CHAT_*。
 
 运行：python scripts/test_model.py
 """
