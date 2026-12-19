@@ -1,0 +1,369 @@
+"""统一模型网关：适配 OpenAI 兼容中转的 Responses / Chat Completions 协议。"""
+
+import logging
+import time
+from dataclasses import dataclass
+from typing import Any, AsyncGenerator, Iterator
+
+from openai import AsyncOpenAI, OpenAI
+
+logger = logging.getLogger(__name__)
+
+
+class ModelGatewayError(RuntimeError):
+    """模型服务调用异常。"""
+
+
+@dataclass(frozen=True)
+class ModelToolCall:
+    id: str
+    type: str
+    name: str
+    arguments: str
+
+
+@dataclass(frozen=True)
+class ModelResponse:
+    content: str | None
+    tool_calls: tuple[ModelToolCall, ...] = ()
+
+
+class _ResponseBuilder:
+    """一次请求一个收集器。同步、异步请求共用相同的工具参数拼接规则。"""
+
+    def __init__(self, protocol: str) -> None:
+        self.protocol = protocol
+        self.text_parts: list[str] = []
+        self.output_items: list[Any] = []
+        self.calls: dict[int, dict[str, str]] = {}
+
+    @staticmethod
+    def text_delta(protocol: str, event: Any) -> str:
+        if protocol == "responses":
+            if getattr(event, "type", None) != "response.output_text.delta":
+                return ""
+            text = getattr(event, "delta", None)
+        elif event.choices:
+            text = getattr(event.choices[0].delta, "content", None)
+        else:
+            return ""
+        return text if isinstance(text, str) else ""
+
+    def add(self, event: Any) -> None:
+        text = self.text_delta(self.protocol, event)
+        if text:
+            self.text_parts.append(text)
+        if self.protocol == "responses":
+            event_type = getattr(event, "type", None)
+            if event_type == "response.output_item.done":
+                item = getattr(event, "item", None)
+                if item is not None:
+                    self.output_items.append(item)
+            elif event_type == "response.completed":
+                response = getattr(event, "response", None)
+                self.output_items = getattr(response, "output", None) or self.output_items
+            return
+
+        if not event.choices:
+            return
+        delta = event.choices[0].delta
+        for call in getattr(delta, "tool_calls", None) or []:
+            entry = self.calls.setdefault(call.index, {"id": "", "name": "", "arguments": ""})
+            if call.id:
+                entry["id"] = call.id
+            function = getattr(call, "function", None)
+            if function:
+                entry["name"] += getattr(function, "name", None) or ""
+                entry["arguments"] += getattr(function, "arguments", None) or ""
+
+    def build(self) -> ModelResponse:
+        if self.protocol == "responses":
+            calls = tuple(
+                ModelToolCall(
+                    id=getattr(item, "call_id", ""), type="function",
+                    name=getattr(item, "name", ""), arguments=getattr(item, "arguments", ""),
+                )
+                for item in self.output_items if getattr(item, "type", None) == "function_call"
+            )
+        else:
+            calls = tuple(
+                ModelToolCall(type="function", **call)
+                for _, call in sorted(self.calls.items())
+            )
+        return ModelResponse(content="".join(self.text_parts) or None, tool_calls=calls)
+
+
+class ModelGateway:
+    """屏蔽各家 OpenAI 兼容中转的接口差异。"""
+
+    MODES = {"auto", "responses", "chat_completions"}
+
+    def __init__(
+        self,
+        *,
+        api_key: str,
+        base_url: str,
+        model: str,
+        api_mode: str = "auto",
+        default_headers: dict[str, str] | None = None,
+    ) -> None:
+        self.api_key = ""
+        self.base_url = ""
+        self.model = ""
+        self.api_mode = "auto"
+        self._default_headers: dict[str, str] = {}
+        self._client: OpenAI | None = None
+        self._async_client: AsyncOpenAI | None = None
+        self.configure(
+            api_key=api_key,
+            base_url=base_url,
+            model=model,
+            api_mode=api_mode,
+            default_headers=default_headers,
+        )
+
+    @property
+    def has_api_key(self) -> bool:
+        return bool(self.api_key)
+
+    def configure(
+        self,
+        *,
+        api_key: str,
+        base_url: str,
+        model: str,
+        api_mode: str = "auto",
+        default_headers: dict[str, str] | None = None,
+    ) -> None:
+        api_key = api_key.strip()
+        base_url = base_url.strip().rstrip("/")
+        model = model.strip()
+        api_mode = api_mode.strip().lower()
+        if api_mode not in self.MODES:
+            raise ValueError("接口协议必须是 auto、responses 或 chat_completions。")
+        if not base_url.startswith(("https://", "http://")):
+            raise ValueError("中转地址必须以 http:// 或 https:// 开头。")
+        if not model:
+            raise ValueError("模型名称不能为空。")
+        # 切换中转时完整替换额外请求头，避免把上一家供应商的标识带过去。
+        headers = dict(default_headers or {})
+        # 更改设置时复用连接池；已经发出的请求继续持有原有的客户端配置。
+        options = {
+            "api_key": api_key or "not-configured",
+            "base_url": base_url,
+        }
+        client = (
+            self._client.with_options(**options, set_default_headers=headers)
+            if self._client is not None
+            else OpenAI(**options, default_headers=headers)
+        )
+        async_client = (
+            self._async_client.with_options(**options, set_default_headers=headers)
+            if self._async_client is not None
+            else AsyncOpenAI(**options, default_headers=headers)
+        )
+        self._default_headers = headers
+        self.api_key, self.base_url, self.model, self.api_mode = api_key, base_url, model, api_mode
+        self._client, self._async_client = client, async_client
+
+    def open(self) -> None:
+        """同一个应用重新启动时，不复用上个事件循环已关闭的连接。"""
+        if self._client is None or self._async_client is None:
+            self.configure(
+                api_key=self.api_key,
+                base_url=self.base_url,
+                model=self.model,
+                api_mode=self.api_mode,
+                default_headers=self._default_headers,
+            )
+
+    async def aclose(self) -> None:
+        """Web 服务关闭时释放两个客户端的连接池。"""
+        if self._async_client is not None:
+            await self._async_client.close()
+            self._async_client = None
+        if self._client is not None:
+            self._client.close()
+            self._client = None
+
+    def _ensure_async_ready(self) -> AsyncOpenAI:
+        self._ensure_ready()
+        if self._async_client is None:
+            raise ModelGatewayError("模型中转尚未配置。")
+        return self._async_client
+
+    def _ensure_ready(self) -> OpenAI:
+        if not self.api_key:
+            raise ModelGatewayError("请先在右上角「模型设置」中填写中转 API Key。")
+        if self._client is None:
+            raise ModelGatewayError("模型中转尚未配置。")
+        return self._client
+
+    @staticmethod
+    def _fallback_allowed(error: Exception) -> bool:
+        status = getattr(error, "status_code", None)
+        if status in {404, 405, 501}:
+            return True
+        message = str(error).lower()
+        return any(term in message for term in (
+            "responses api is not supported", "responses endpoint is not supported",
+            "unknown endpoint", "unsupported endpoint", "route not found",
+            "not implemented", "only chat/completions", "chat completions only",
+            "unsupported protocol", "unsupported api",
+        ))
+
+    def _protocols(self) -> list[str]:
+        return ["responses", "chat_completions"] if self.api_mode == "auto" else [self.api_mode]
+
+    def _request(self, protocol: str, messages: list[dict], tools=None, tool_choice=None) -> dict[str, Any]:
+        # 中转可能只接受 stream=true。非流式业务也先读取事件，再组装 ModelResponse。
+        request: dict[str, Any] = {"model": self.model, "stream": True}
+        if protocol == "responses":
+            request["input"] = self._to_responses_input(messages)
+            if tools is not None:
+                request["tools"] = [self._to_responses_tool(tool) for tool in tools]
+            if tool_choice is not None:
+                request["tool_choice"] = self._to_responses_tool_choice(tool_choice)
+        else:
+            request["messages"] = messages
+            if tools is not None:
+                request["tools"] = tools
+            if tool_choice is not None:
+                request["tool_choice"] = tool_choice
+        return request
+
+    @staticmethod
+    def _raise_call_error(protocol: str, error: Exception) -> None:
+        logger.exception("模型调用失败（协议：%s）", protocol)
+        raise ModelGatewayError("模型服务暂时不可用，请检查中转地址、协议和模型名称。") from error
+
+    def complete(self, messages: list[dict], *, tools: list[dict] | None = None,
+                 tool_choice: str | dict | None = None) -> ModelResponse:
+        client = self._ensure_ready()
+        protocols = self._protocols()
+        for protocol in protocols:
+            try:
+                request = self._request(protocol, messages, tools, tool_choice)
+                endpoint = client.responses if protocol == "responses" else client.chat.completions
+                builder = _ResponseBuilder(protocol)
+                for event in endpoint.create(**request):
+                    builder.add(event)
+                return builder.build()
+            except Exception as error:
+                if protocol == protocols[-1] or not self._fallback_allowed(error):
+                    self._raise_call_error(protocol, error)
+        raise ModelGatewayError("模型中转尚未配置。")
+
+    async def acomplete(self, messages: list[dict], *, tools: list[dict] | None = None,
+                        tool_choice: str | dict | None = None) -> ModelResponse:
+        """异步等待完整结果：需要完整文本或工具参数的场景使用。"""
+        client = self._ensure_async_ready()
+        protocols = self._protocols()
+        for protocol in protocols:
+            try:
+                request = self._request(protocol, messages, tools, tool_choice)
+                endpoint = client.responses if protocol == "responses" else client.chat.completions
+                builder = _ResponseBuilder(protocol)
+                stream = await endpoint.create(**request)
+                async with stream:
+                    async for event in stream:
+                        builder.add(event)
+                return builder.build()
+            except Exception as error:
+                if protocol == protocols[-1] or not self._fallback_allowed(error):
+                    self._raise_call_error(protocol, error)
+        raise ModelGatewayError("模型中转尚未配置。")
+
+    @staticmethod
+    def _log_stream(stage: str, protocol: str, started: float, outcome: str = "") -> None:
+        logger.info(
+            "agent_timing stage=%s protocol=%s duration_ms=%.1f%s",
+            stage, protocol, (time.perf_counter() - started) * 1000,
+            f" outcome={outcome}" if outcome else "",
+        )
+
+    def stream_text(self, messages: list[dict]) -> Iterator[str]:
+        client = self._ensure_ready()
+        protocols = self._protocols()
+        for protocol in protocols:
+            started = time.perf_counter()
+            sent = False
+            try:
+                endpoint = client.responses if protocol == "responses" else client.chat.completions
+                for event in endpoint.create(**self._request(protocol, messages)):
+                    text = _ResponseBuilder.text_delta(protocol, event)
+                    if not text:
+                        continue
+                    if not sent:
+                        self._log_stream("model_first_token", protocol, started)
+                        sent = True
+                    yield text
+                self._log_stream("model_stream_total", protocol, started, "success")
+                return
+            except Exception as error:
+                self._log_stream("model_stream_total", protocol, started, "error")
+                if sent or protocol == protocols[-1] or not self._fallback_allowed(error):
+                    self._raise_call_error(protocol, error)
+
+    async def astream_text(self, messages: list[dict]) -> AsyncGenerator[str, None]:
+        """普通聊天逐段返回；已经发送内容后禁止切换协议重新生成。"""
+        client = self._ensure_async_ready()
+        protocols = self._protocols()
+        for protocol in protocols:
+            started = time.perf_counter()
+            sent = False
+            try:
+                endpoint = client.responses if protocol == "responses" else client.chat.completions
+                stream = await endpoint.create(**self._request(protocol, messages))
+                async with stream:
+                    async for event in stream:
+                        text = _ResponseBuilder.text_delta(protocol, event)
+                        if not text:
+                            continue
+                        if not sent:
+                            self._log_stream("model_first_token", protocol, started)
+                            sent = True
+                        yield text
+                self._log_stream("model_stream_total", protocol, started, "success")
+                return
+            except Exception as error:
+                self._log_stream("model_stream_total", protocol, started, "error")
+                if sent or protocol == protocols[-1] or not self._fallback_allowed(error):
+                    self._raise_call_error(protocol, error)
+
+    @staticmethod
+    def _to_responses_input(messages: list[dict]) -> list[dict]:
+        converted = []
+        for message in messages:
+            role = message.get("role")
+            if role == "tool":
+                converted.append({"type": "function_call_output", "call_id": message.get("tool_call_id", ""),
+                                  "output": message.get("content", "")})
+                continue
+            content = message.get("content")
+            if role == "assistant" and message.get("tool_calls"):
+                if content:
+                    converted.append({"role": "assistant", "content": content})
+                for call in message["tool_calls"]:
+                    function = call.get("function", {})
+                    converted.append({"type": "function_call", "call_id": call.get("id", ""),
+                                      "name": function.get("name", ""),
+                                      "arguments": function.get("arguments", "{}")})
+                continue
+            converted.append({"role": role, "content": content or ""})
+        return converted
+
+    @staticmethod
+    def _to_responses_tool(tool: dict) -> dict:
+        if tool.get("type") == "function" and "function" in tool:
+            return {"type": "function", **tool["function"]}
+        return tool
+
+    @staticmethod
+    def _to_responses_tool_choice(choice: str | dict) -> str | dict:
+        if isinstance(choice, dict) and choice.get("type") == "function":
+            name = choice.get("function", {}).get("name")
+            if name:
+                return {"type": "function", "name": name}
+        return choice
+

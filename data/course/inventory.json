@@ -1,0 +1,269 @@
+{
+  "generated_at": "2026-12-18T09:59:34.343469+00:00",
+  "raw_directory": "data/course/raw",
+  "supported_extensions": [
+    ".docx",
+    ".md",
+    ".pdf",
+    ".txt"
+  ],
+  "summary": {
+    "file_count": 32,
+    "supported_count": 15,
+    "unsupported_count": 17,
+    "empty_count": 0,
+    "by_extension": {
+      ".docx": 4,
+      ".md": 9,
+      ".png": 17,
+      ".txt": 2
+    }
+  },
+  "duplicate_stems": {},
+  "unsupported_files": [
+    "Nginx-负载均衡/CentOS7 LVS负载均衡集群实训操作文档.assets/image-20261126180046131.png",
+    "Nginx-负载均衡/CentOS7 LVS负载均衡集群实训操作文档.assets/image-20261126180102665.png",
+    "Nginx-负载均衡/CentOS7 LVS负载均衡集群实训操作文档.assets/image-20261126181228787.png",
+    "Nginx-负载均衡/CentOS7 LVS负载均衡集群实训操作文档.assets/image-20261126181648640.png",
+    "Nginx-负载均衡/CentOS7 LVS负载均衡集群实训操作文档.assets/image-20261126211947424.png",
+    "Nginx-负载均衡/CentOS7 LVS负载均衡集群实训操作文档（修订版）.assets/image-20261127144518071.png",
+    "Nginx-负载均衡/CentOS7 LVS负载均衡集群实训操作文档（修订版）.assets/image-20261130190231657.png",
+    "rpm-yum-编译安装/apache.assets/image-20260917181154798.png",
+    "rpm-yum-编译安装/RPM-YUM.assets/image-20260914185840463.png",
+    "rpm-yum-编译安装/RPM-YUM.assets/image-20260917181154798.png",
+    "ssh/CentOS7 SSH服务实训操作文档.assets/image-20261103105736820.png",
+    "日志/日志分模块演示.assets/image-20261020110506972.png",
+    "日志/日志分模块演示.assets/image-20261020111738653.png",
+    "日志/日志分模块演示.assets/image-20261020112449371.png",
+    "日志/日志分模块演示.assets/image-20261020112608077.png",
+    "日志/日志分模块演示.assets/image-20261020113105219.png",
+    "日志/日志分模块演示.assets/image-20261020113831499.png"
+  ],
+  "empty_files": [],
+  "files": [
+    {
+      "relative_path": "dhcp/dhcp.docx",
+      "extension": ".docx",
+      "size_bytes": 2062165,
+      "size_readable": "2.0 MB",
+      "supported": true
+    },
+    {
+      "relative_path": "dhcp/dhcp实验.md",
+      "extension": ".md",
+      "size_bytes": 4467,
+      "size_readable": "4.4 KB",
+      "supported": true
+    },
+    {
+      "relative_path": "LNMP/CentOS7 LNMP平台搭建实训操作文档.md",
+      "extension": ".md",
+      "size_bytes": 49896,
+      "size_readable": "48.7 KB",
+      "supported": true
+    },
+    {
+      "relative_path": "Nginx/CentOS7 Nginx服务实训操作文档（含安全优化拓展）.md",
+      "extension": ".md",
+      "size_bytes": 30342,
+      "size_readable": "29.6 KB",
+      "supported": true
+    },
+    {
+      "relative_path": "Nginx/nginx.docx",
+      "extension": ".docx",
+      "size_bytes": 1448885,
+      "size_readable": "1.4 MB",
+      "supported": true
+    },
+    {
+      "relative_path": "Nginx-负载均衡/CentOS7 LVS负载均衡集群实训操作文档.assets/image-20261126180046131.png",
+      "extension": ".png",
+      "size_bytes": 12946,
+      "size_readable": "12.6 KB",
+      "supported": false
+    },
+    {
+      "relative_path": "Nginx-负载均衡/CentOS7 LVS负载均衡集群实训操作文档.assets/image-20261126180102665.png",
+      "extension": ".png",
+      "size_bytes": 2208241,
+      "size_readable": "2.1 MB",
+      "supported": false
+    },
+    {
+      "relative_path": "Nginx-负载均衡/CentOS7 LVS负载均衡集群实训操作文档.assets/image-20261126181228787.png",
+      "extension": ".png",
+      "size_bytes": 272981,
+      "size_readable": "266.6 KB",
+      "supported": false
+    },
+    {
+      "relative_path": "Nginx-负载均衡/CentOS7 LVS负载均衡集群实训操作文档.assets/image-20261126181648640.png",
+      "extension": ".png",
+      "size_bytes": 317282,
+      "size_readable": "309.8 KB",
+      "supported": false
+    },
+    {
+      "relative_path": "Nginx-负载均衡/CentOS7 LVS负载均衡集群实训操作文档.assets/image-20261126211947424.png",
+      "extension": ".png",
+      "size_bytes": 76671,
+      "size_readable": "74.9 KB",
+      "supported": false
+    },
+    {
+      "relative_path": "Nginx-负载均衡/CentOS7 LVS负载均衡集群实训操作文档（修订版）.assets/image-20261127144518071.png",
+      "extension": ".png",
+      "size_bytes": 314031,
+      "size_readable": "306.7 KB",
+      "supported": false
+    },
+    {
+      "relative_path": "Nginx-负载均衡/CentOS7 LVS负载均衡集群实训操作文档（修订版）.assets/image-20261130190231657.png",
+      "extension": ".png",
+      "size_bytes": 180083,
+      "size_readable": "175.9 KB",
+      "supported": false
+    },
+    {
+      "relative_path": "Nginx-负载均衡/CentOS7 LVS负载均衡集群实训操作文档（修订版）.md",
+      "extension": ".md",
+      "size_bytes": 33401,
+      "size_readable": "32.6 KB",
+      "supported": true
+    },
+    {
+      "relative_path": "Nginx-负载均衡/lvs.docx",
+      "extension": ".docx",
+      "size_bytes": 4476103,
+      "size_readable": "4.3 MB",
+      "supported": true
+    },
+    {
+      "relative_path": "rpm-yum-编译安装/apache.assets/image-20260917181154798.png",
+      "extension": ".png",
+      "size_bytes": 104431,
+      "size_readable": "102.0 KB",
+      "supported": false
+    },
+    {
+      "relative_path": "rpm-yum-编译安装/apache.md",
+      "extension": ".md",
+      "size_bytes": 4684,
+      "size_readable": "4.6 KB",
+      "supported": true
+    },
+    {
+      "relative_path": "rpm-yum-编译安装/RPM-YUM.assets/image-20260914185840463.png",
+      "extension": ".png",
+      "size_bytes": 1615660,
+      "size_readable": "1.5 MB",
+      "supported": false
+    },
+    {
+      "relative_path": "rpm-yum-编译安装/RPM-YUM.assets/image-20260917181154798.png",
+      "extension": ".png",
+      "size_bytes": 104431,
+      "size_readable": "102.0 KB",
+      "supported": false
+    },
+    {
+      "relative_path": "rpm-yum-编译安装/RPM-YUM.md",
+      "extension": ".md",
+      "size_bytes": 40381,
+      "size_readable": "39.4 KB",
+      "supported": true
+    },
+    {
+      "relative_path": "ssh/CentOS7 SSH服务实训操作文档.assets/image-20261103105736820.png",
+      "extension": ".png",
+      "size_bytes": 34143,
+      "size_readable": "33.3 KB",
+      "supported": false
+    },
+    {
+      "relative_path": "ssh/CentOS7 SSH服务实训操作文档.md",
+      "extension": ".md",
+      "size_bytes": 11781,
+      "size_readable": "11.5 KB",
+      "supported": true
+    },
+    {
+      "relative_path": "ssh/ssh.docx",
+      "extension": ".docx",
+      "size_bytes": 2018360,
+      "size_readable": "1.9 MB",
+      "supported": true
+    },
+    {
+      "relative_path": "日志/日志分模块演示.assets/image-20261020110506972.png",
+      "extension": ".png",
+      "size_bytes": 235077,
+      "size_readable": "229.6 KB",
+      "supported": false
+    },
+    {
+      "relative_path": "日志/日志分模块演示.assets/image-20261020111738653.png",
+      "extension": ".png",
+      "size_bytes": 98606,
+      "size_readable": "96.3 KB",
+      "supported": false
+    },
+    {
+      "relative_path": "日志/日志分模块演示.assets/image-20261020112449371.png",
+      "extension": ".png",
+      "size_bytes": 170731,
+      "size_readable": "166.7 KB",
+      "supported": false
+    },
+    {
+      "relative_path": "日志/日志分模块演示.assets/image-20261020112608077.png",
+      "extension": ".png",
+      "size_bytes": 160227,
+      "size_readable": "156.5 KB",
+      "supported": false
+    },
+    {
+      "relative_path": "日志/日志分模块演示.assets/image-20261020113105219.png",
+      "extension": ".png",
+      "size_bytes": 163452,
+      "size_readable": "159.6 KB",
+      "supported": false
+    },
+    {
+      "relative_path": "日志/日志分模块演示.assets/image-20261020113831499.png",
+      "extension": ".png",
+      "size_bytes": 195289,
+      "size_readable": "190.7 KB",
+      "supported": false
+    },
+    {
+      "relative_path": "日志/日志分模块演示.md",
+      "extension": ".md",
+      "size_bytes": 11964,
+      "size_readable": "11.7 KB",
+      "supported": true
+    },
+    {
+      "relative_path": "计划任务/cron.md",
+      "extension": ".md",
+      "size_bytes": 18328,
+      "size_readable": "17.9 KB",
+      "supported": true
+    },
+    {
+      "relative_path": "计划任务/task.txt",
+      "extension": ".txt",
+      "size_bytes": 981,
+      "size_readable": "981.0 B",
+      "supported": true
+    },
+    {
+      "relative_path": "计划任务/计划任务.txt",
+      "extension": ".txt",
+      "size_bytes": 2618,
+      "size_readable": "2.6 KB",
+      "supported": true
+    }
+  ]
+}

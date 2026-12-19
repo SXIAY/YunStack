@@ -1,0 +1,70 @@
+先安装at命令（默认的centos7是没有的）
+[root@localhost ~]# yum install at -y
+# 启动at服务 （一次性的计划任务） atd 
+[root@localhost ~]# systemctl start atd
+[root@localhost ~]# systemctl enable atd
+
+# 1分钟之后执行命令 输入今天星期一到yun1.txt文件 
+[root@localhost ~]# at now + 1 minutes
+at> echo "今天星期一" > yun1.txt
+at> <EOT>  # 按ctrl +D 结束输入
+job 1 at Mon Oct 12 13:59:00 2026
+[root@localhost ~]# ls # 等待1min之后查看是否有文件以及内容
+anaconda-ks.cfg  hello  hello2  hello2.c  hello.c  info.c  Makefile  yun1.txt
+[root@localhost ~]# cat yun1.txt 
+今天星期一
+
+>  输入内容到指定文件，但是不追加内容
+>> 输入内容到指定文件，可以追加内容
+
+
+[root@localhost ~]# at now + 5 minutes
+at> echo "hello world" >> yum.txt
+at> <EOT>
+job 4 at Mon Oct 12 14:15:00 2026
+# 查询待执行的任务编号
+[root@localhost ~]# atq
+4       Mon Oct 12 14:15:00 2026 a root
+# 删除指定的计划任务
+[root@localhost ~]# atrm 4
+[root@localhost ~]# atq
+[root@localhost ~]# 
+
+
+crondtab的符号匹配
+*  ---> 代表每一个取值都匹配
+,   ---> 代表列举多个时间的值
+-  ---->代表一段时间范围（区间）
+/  ---->代表每隔多久执行一次
+
+
+#  crontab用法
+[root@localhost ~]# crontab -e
+no crontab for root - using an empty one
+crontab: installing new crontab
+[root@localhost ~]# crontab -l
+*/1 * * * * /bin/date >> date.log
+[root@localhost ~]# cat date.log 
+2026年 10月 12日 星期一 14:55:01 CST
+[root@localhost ~]# date
+2026年 10月 12日 星期一 14:56:28 CST
+# 删除计划任务
+[root@localhost ~]# crontab -e # 删除配置文件里的任务
+crontab: installing new crontab
+[root@localhost ~]# crontab -r # 直接删除任务
+
+# 系统级计划任务 与 用户级计划任务的区别：多了一个指定用户执行，其他内容一样
+[root@python-flask ~]# vim /etc/crontab
+*/1 * * * * root /bin/echo "系统级定时任务" >> /var/log/sys_log.log
+# 直接退出保存--->自动执行这个任务了
+[root@python-flask ~]# ls /var/log/ | grep sys_log
+[root@python-flask ~]# cat /var/log/sys_log.log
+[root@python-flask ~]# tail -f /var/log/sys_log.log 
+# cron.d目录定时任务
+[root@python-flask cron.d]# cd /etc/cron.d
+# 在该目录下新建计划任务，退出保存
+[root@python-flask cron.d]# vim mytask
+*/1 * * * * root /bin/echo "系统目录定时任务" >> /var/log/sys_corond_log.log
+[root@python-flask ~]# ls /var/log/ | grep sys*
+[root@python-flask ~]# tail -f /var/log/sys_corond_log.log 
+

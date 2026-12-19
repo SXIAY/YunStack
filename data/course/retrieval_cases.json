@@ -1,0 +1,241 @@
+{
+  "version": 1,
+  "description": "RAG 检索基准测试集。relevant_chunk_ids 是当前 chunks.json 中人工标注的相关片段；重新切块后需重新核对。answerable=false 表示当前课程语料不包含答案。",
+  "cases": [
+    {
+      "id": "rpm_list_installed_packages",
+      "query": "怎么查看系统里装了哪些 RPM 软件包？",
+      "category": "paraphrase",
+      "answerable": true,
+      "relevant_chunk_ids": [
+        "rpm-yum-编译安装/RPM-YUM.md#9"
+      ]
+    },
+    {
+      "id": "rpm_package_details",
+      "query": "想看 bash 这个包的版本、架构等详细信息，用什么命令？",
+      "category": "specific_fact",
+      "answerable": true,
+      "relevant_chunk_ids": [
+        "rpm-yum-编译安装/RPM-YUM.md#10"
+      ]
+    },
+    {
+      "id": "rpm_list_package_files",
+      "query": "如何列出 bash 安装到系统里的文件？",
+      "category": "paraphrase",
+      "answerable": true,
+      "relevant_chunk_ids": [
+        "rpm-yum-编译安装/RPM-YUM.md#11"
+      ]
+    },
+    {
+      "id": "rpm_file_owner",
+      "query": "/bin/ls 是由哪个软件包提供的，怎么反查？",
+      "category": "paraphrase",
+      "answerable": true,
+      "relevant_chunk_ids": [
+        "rpm-yum-编译安装/RPM-YUM.md#12"
+      ]
+    },
+    {
+      "id": "rpm_dependencies",
+      "query": "查看 bash 运行依赖的软件包或能力要用哪个 rpm 参数？",
+      "category": "paraphrase",
+      "answerable": true,
+      "relevant_chunk_ids": [
+        "rpm-yum-编译安装/RPM-YUM.md#13"
+      ]
+    },
+    {
+      "id": "rpm_source_install_difference",
+      "query": "源码编译安装的 httpd 为什么用 rpm -qa 查不到？",
+      "category": "specific_fact",
+      "answerable": true,
+      "relevant_chunk_ids": [
+        "rpm-yum-编译安装/apache.md#9"
+      ]
+    },
+    {
+      "id": "dhcp_client_renew",
+      "query": "客户端网卡原来是静态地址，改成 DHCP 后怎样释放旧地址并重新获取？",
+      "category": "paraphrase",
+      "answerable": true,
+      "relevant_chunk_ids": [
+        "dhcp/dhcp实验.md#15",
+        "dhcp/dhcp实验.md#16"
+      ]
+    },
+    {
+      "id": "dhcp_install_server",
+      "query": "CentOS 7 上 DHCP 服务端的软件包怎么安装？",
+      "category": "specific_fact",
+      "answerable": true,
+      "relevant_chunk_ids": [
+        "dhcp/dhcp.docx#1",
+        "dhcp/dhcp实验.md#6"
+      ]
+    },
+    {
+      "id": "dhcp_service_logs",
+      "query": "dhcpd 启动失败时，课件建议通过什么命令看服务日志？",
+      "category": "specific_fact",
+      "answerable": true,
+      "relevant_chunk_ids": [
+        "dhcp/dhcp实验.md#10"
+      ]
+    },
+    {
+      "id": "at_list_jobs",
+      "query": "怎么查看 at 还排着哪些待执行任务？",
+      "category": "paraphrase",
+      "answerable": true,
+      "relevant_chunk_ids": [
+        "计划任务/计划任务.txt#4"
+      ]
+    },
+    {
+      "id": "at_remove_job",
+      "query": "已经提交的某个 at 一次性任务不想执行了，怎样按任务编号取消？",
+      "category": "paraphrase",
+      "answerable": true,
+      "relevant_chunk_ids": [
+        "计划任务/计划任务.txt#5"
+      ]
+    },
+    {
+      "id": "cron_edit_list",
+      "query": "用户级 cron 定时任务在哪里编辑，又如何查看当前任务列表？",
+      "category": "paraphrase",
+      "answerable": true,
+      "relevant_chunk_ids": [
+        "计划任务/计划任务.txt#6",
+        "计划任务/cron.md#5"
+      ]
+    },
+    {
+      "id": "cron_remove_warning",
+      "query": "删除 crontab 时有什么风险？怎么避免一下子删掉全部任务？",
+      "category": "specific_fact",
+      "answerable": true,
+      "relevant_chunk_ids": [
+        "计划任务/计划任务.txt#7",
+        "计划任务/cron.md#4",
+        "计划任务/cron.md#7"
+      ]
+    },
+    {
+      "id": "ssh_disable_root",
+      "query": "如何禁止 root 用户通过 SSH 远程登录？改完配置还要做什么？",
+      "category": "paraphrase",
+      "answerable": true,
+      "relevant_chunk_ids": [
+        "ssh/CentOS7 SSH服务实训操作文档.md#10"
+      ]
+    },
+    {
+      "id": "ssh_generate_key",
+      "query": "SSH 免密登录实验里，客户端用什么命令生成 RSA 密钥对？",
+      "category": "specific_fact",
+      "answerable": true,
+      "relevant_chunk_ids": [
+        "ssh/CentOS7 SSH服务实训操作文档.md#14"
+      ]
+    },
+    {
+      "id": "ssh_copy_public_key",
+      "query": "生成公钥后，怎样把它安装到远程服务器以便免密登录？",
+      "category": "paraphrase",
+      "answerable": true,
+      "relevant_chunk_ids": [
+        "ssh/CentOS7 SSH服务实训操作文档.md#15"
+      ]
+    },
+    {
+      "id": "ssh_copy_file",
+      "query": "用 SSH 相关命令把本地文件传到远端服务器，课件中的命令是什么？",
+      "category": "paraphrase",
+      "answerable": true,
+      "relevant_chunk_ids": [
+        "ssh/CentOS7 SSH服务实训操作文档.md#25"
+      ]
+    },
+    {
+      "id": "nginx_test_config",
+      "query": "修改 Nginx 配置后，怎样先检查语法而不真正加载配置？",
+      "category": "paraphrase",
+      "answerable": true,
+      "relevant_chunk_ids": [
+        "LNMP/CentOS7 LNMP平台搭建实训操作文档.md#14"
+      ]
+    },
+    {
+      "id": "nginx_virtual_host_file",
+      "query": "Nginx 的站点配置建议单独放在哪个目录，而不是直接改主配置？",
+      "category": "paraphrase",
+      "answerable": true,
+      "relevant_chunk_ids": [
+        "Nginx/CentOS7 Nginx服务实训操作文档（含安全优化拓展）.md#25",
+        "LNMP/CentOS7 LNMP平台搭建实训操作文档.md#9"
+      ]
+    },
+    {
+      "id": "lnmp_php_fpm_install",
+      "query": "LNMP 实验中 PHP 的 FastCGI 服务以及 MySQL 扩展要安装哪些包？",
+      "category": "paraphrase",
+      "answerable": true,
+      "relevant_chunk_ids": [
+        "LNMP/CentOS7 LNMP平台搭建实训操作文档.md#21"
+      ]
+    },
+    {
+      "id": "lvs_view_rules",
+      "query": "LVS 上怎样查看当前配置的虚拟服务和真实服务器转发规则？",
+      "category": "paraphrase",
+      "answerable": true,
+      "relevant_chunk_ids": [
+        "Nginx-负载均衡/CentOS7 LVS负载均衡集群实训操作文档（修订版）.md#23"
+      ]
+    },
+    {
+      "id": "lvs_no_health_check",
+      "query": "课件里的原生 LVS 会主动探测后端是否存活并自动移除故障节点吗？",
+      "category": "specific_fact",
+      "answerable": true,
+      "relevant_chunk_ids": [
+        "Nginx-负载均衡/CentOS7 LVS负载均衡集群实训操作文档（修订版）.md#32"
+      ]
+    },
+    {
+      "id": "nginx_log_paths",
+      "query": "Nginx 的访问日志和错误日志分别是做什么的，日志配置在哪里？",
+      "category": "paraphrase",
+      "answerable": true,
+      "relevant_chunk_ids": [
+        "LNMP/CentOS7 LNMP平台搭建实训操作文档.md#9",
+        "Nginx/CentOS7 Nginx服务实训操作文档（含安全优化拓展）.md#35"
+      ]
+    },
+    {
+      "id": "negative_docker_compose",
+      "query": "这套课件中 Docker Compose 如何编写多容器编排文件？",
+      "category": "unanswerable",
+      "answerable": false,
+      "relevant_chunk_ids": []
+    },
+    {
+      "id": "negative_kubernetes",
+      "query": "课件讲的 Kubernetes Pod 如何配置健康检查探针？",
+      "category": "unanswerable",
+      "answerable": false,
+      "relevant_chunk_ids": []
+    },
+    {
+      "id": "negative_firewall_nftables",
+      "query": "课件里 nftables 如何配置端口转发规则？",
+      "category": "unanswerable",
+      "answerable": false,
+      "relevant_chunk_ids": []
+    }
+  ]
+}

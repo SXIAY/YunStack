@@ -1,0 +1,1157 @@
+{
+  "chunk_count": 398,
+  "source_count": 15,
+  "length": {
+    "min": 3,
+    "max": 1200,
+    "average": 368.5,
+    "median": 228.0,
+    "p90": 948,
+    "short_threshold": 120,
+    "long_threshold": 1500,
+    "short_count": 114,
+    "long_count": 0
+  },
+  "sources": [
+    {
+      "source": "rpm-yum-编译安装/RPM-YUM.md",
+      "chunk_count": 98
+    },
+    {
+      "source": "LNMP/CentOS7 LNMP平台搭建实训操作文档.md",
+      "chunk_count": 54
+    },
+    {
+      "source": "Nginx/CentOS7 Nginx服务实训操作文档（含安全优化拓展）.md",
+      "chunk_count": 51
+    },
+    {
+      "source": "Nginx-负载均衡/CentOS7 LVS负载均衡集群实训操作文档（修订版）.md",
+      "chunk_count": 43
+    },
+    {
+      "source": "ssh/CentOS7 SSH服务实训操作文档.md",
+      "chunk_count": 29
+    },
+    {
+      "source": "计划任务/cron.md",
+      "chunk_count": 27
+    },
+    {
+      "source": "日志/日志分模块演示.md",
+      "chunk_count": 22
+    },
+    {
+      "source": "dhcp/dhcp实验.md",
+      "chunk_count": 18
+    },
+    {
+      "source": "Nginx-负载均衡/lvs.docx",
+      "chunk_count": 13
+    },
+    {
+      "source": "rpm-yum-编译安装/apache.md",
+      "chunk_count": 12
+    },
+    {
+      "source": "Nginx/nginx.docx",
+      "chunk_count": 11
+    },
+    {
+      "source": "计划任务/计划任务.txt",
+      "chunk_count": 11
+    },
+    {
+      "source": "dhcp/dhcp.docx",
+      "chunk_count": 4
+    },
+    {
+      "source": "ssh/ssh.docx",
+      "chunk_count": 3
+    },
+    {
+      "source": "计划任务/task.txt",
+      "chunk_count": 2
+    }
+  ],
+  "no_heading_count": 7,
+  "no_heading_chunks": [
+    {
+      "chunk_id": "dhcp/dhcp.docx#1",
+      "source": "dhcp/dhcp.docx",
+      "heading": null,
+      "chars": 294,
+      "preview": "dhcp-server 配置 （静态IP） 关闭防火墙 [root@dhcp-server network-scripts]# systemctl stop firewalld 安装dhcp服务 [root@dhcp-server network-scripts]# yum install dhcp -y [root@"
+    },
+    {
+      "chunk_id": "Nginx/nginx.docx#1",
+      "source": "Nginx/nginx.docx",
+      "heading": null,
+      "chars": 240,
+      "preview": "修改端口配置 [root@hnsddx ~]# vim /etc/nginx/nginx.conf （虚拟主机所在的配置文件块） server { listen 8090; #ipv4指定监听端口 listen [::]:80; # ipv6地址监听端口 server_name _; # 域名，_表示当所有域名没有访问"
+    },
+    {
+      "chunk_id": "rpm-yum-编译安装/RPM-YUM.md#1",
+      "source": "rpm-yum-编译安装/RPM-YUM.md",
+      "heading": null,
+      "chars": 61,
+      "preview": "好的，这是您要的关于RPM命令的详细Markdown文档，内容涵盖了完整的参数列表和在CentOS 7上的可操作实战案例。"
+    },
+    {
+      "chunk_id": "ssh/ssh.docx#1",
+      "source": "ssh/ssh.docx",
+      "heading": null,
+      "chars": 238,
+      "preview": "关闭防火墙 [root@ssh-server ~]# systemctl stop firewalld [root@ssh-server ~]# systemctl disable firewalld 客户端操作（ssh-client） [root@ssh-client ~]# ssh root@192.168.203"
+    },
+    {
+      "chunk_id": "计划任务/task.txt#1",
+      "source": "计划任务/task.txt",
+      "heading": null,
+      "chars": 418,
+      "preview": "（一） 1、每天凌晨3点执行命令，输出字符串 2、每周一到周五，9点-18点，每30min输出字符串（,-*/） 3、每周五晚上22点清理日志文件（find ） 4、每2小时整点执行一次脚本（uptime+free -h） 5、每月的1号凌晨1点执行一次脚本（清理/temp/*.log） 6、每天的9点和18点执行一个"
+    },
+    {
+      "chunk_id": "计划任务/task.txt#2",
+      "source": "计划任务/task.txt",
+      "heading": null,
+      "chars": 36,
+      "preview": "所有练习都使用这个crontab -e，，上传带有姓名+学号的主机名截图"
+    },
+    {
+      "chunk_id": "计划任务/计划任务.txt#1",
+      "source": "计划任务/计划任务.txt",
+      "heading": null,
+      "chars": 61,
+      "preview": "先安装at命令（默认的centos7是没有的） [root@localhost ~]# yum install at -y"
+    }
+  ],
+  "short_chunks": [
+    {
+      "chunk_id": "ssh/CentOS7 SSH服务实训操作文档.md#1",
+      "source": "ssh/CentOS7 SSH服务实训操作文档.md",
+      "heading": "CentOS7 SSH服务配置 实训操作文档",
+      "chars": 3,
+      "preview": "---"
+    },
+    {
+      "chunk_id": "日志/日志分模块演示.md#1",
+      "source": "日志/日志分模块演示.md",
+      "heading": "CentOS7 Linux 日志管理 —— 分模块上机案例演示",
+      "chars": 3,
+      "preview": "---"
+    },
+    {
+      "chunk_id": "Nginx/CentOS7 Nginx服务实训操作文档（含安全优化拓展）.md#34",
+      "source": "Nginx/CentOS7 Nginx服务实训操作文档（含安全优化拓展）.md",
+      "heading": "添加认证信息",
+      "chars": 7,
+      "preview": "后面有时间再讲"
+    },
+    {
+      "chunk_id": "rpm-yum-编译安装/RPM-YUM.md#58",
+      "source": "rpm-yum-编译安装/RPM-YUM.md",
+      "heading": "案例 2：分步编译（4 步：预处理→编译→汇编→链接，考试高频）",
+      "chars": 12,
+      "preview": "源码还是 hello.c"
+    },
+    {
+      "chunk_id": "dhcp/dhcp实验.md#2",
+      "source": "dhcp/dhcp实验.md",
+      "heading": "🟢 操作 A：DHCP 服务器（主机名：dhcp-server，静态 IP：192.168.203.46）",
+      "chars": 27,
+      "preview": "> 本机网卡 ens33，**全程静态 IP 不动**"
+    },
+    {
+      "chunk_id": "dhcp/dhcp实验.md#6",
+      "source": "dhcp/dhcp实验.md",
+      "heading": "步骤 4：安装 dhcp 服务",
+      "chars": 27,
+      "preview": "``` yum install dhcp -y ```"
+    },
+    {
+      "chunk_id": "Nginx/CentOS7 Nginx服务实训操作文档（含安全优化拓展）.md#6",
+      "source": "Nginx/CentOS7 Nginx服务实训操作文档（含安全优化拓展）.md",
+      "heading": "四、实训任务1：Nginx 安装与基础服务管理",
+      "chars": 27,
+      "preview": "**操作位置**：服务端 192.168.203.46"
+    },
+    {
+      "chunk_id": "Nginx/CentOS7 Nginx服务实训操作文档（含安全优化拓展）.md#18",
+      "source": "Nginx/CentOS7 Nginx服务实训操作文档（含安全优化拓展）.md",
+      "heading": "七、实训任务4：location 路径匹配",
+      "chars": 27,
+      "preview": "**操作位置**：服务端 192.168.203.46"
+    },
+    {
+      "chunk_id": "Nginx-负载均衡/CentOS7 LVS负载均衡集群实训操作文档（修订版）.md#19",
+      "source": "Nginx-负载均衡/CentOS7 LVS负载均衡集群实训操作文档（修订版）.md",
+      "heading": "六、实训任务3：调度器安装 ipvsadm 并配置规则",
+      "chars": 27,
+      "preview": "**操作位置**：调度器 192.168.120.45"
+    },
+    {
+      "chunk_id": "rpm-yum-编译安装/RPM-YUM.md#29",
+      "source": "rpm-yum-编译安装/RPM-YUM.md",
+      "heading": "第一部分：YUM命令参数大全",
+      "chars": 27,
+      "preview": "本部分按照功能分类，详细列出了YUM的常用命令和参数。"
+    },
+    {
+      "chunk_id": "rpm-yum-编译安装/RPM-YUM.md#37",
+      "source": "rpm-yum-编译安装/RPM-YUM.md",
+      "heading": "第二部分：常用参数实战案例",
+      "chars": 28,
+      "preview": "本部分提供针对常见运维场景的具体YUM命令及其详细解释。"
+    },
+    {
+      "chunk_id": "LNMP/CentOS7 LNMP平台搭建实训操作文档.md#46",
+      "source": "LNMP/CentOS7 LNMP平台搭建实训操作文档.md",
+      "heading": "十二、任务9（拓展）：家乡介绍页面",
+      "chars": 30,
+      "preview": "结合前面学的建库、建表、查询、样式渲染，做一个完整的小站点。"
+    },
+    {
+      "chunk_id": "ssh/CentOS7 SSH服务实训操作文档.md#8",
+      "source": "ssh/CentOS7 SSH服务实训操作文档.md",
+      "heading": "预期结果",
+      "chars": 31,
+      "preview": "命令直接返回服务端的执行结果，不会进入远程交互终端。 ---"
+    },
+    {
+      "chunk_id": "rpm-yum-编译安装/RPM-YUM.md#80",
+      "source": "rpm-yum-编译安装/RPM-YUM.md",
+      "heading": "9. 验证访问",
+      "chars": 32,
+      "preview": "浏览器访问服务器 IP，出现 nginx 欢迎页面代表安装成功。"
+    },
+    {
+      "chunk_id": "ssh/CentOS7 SSH服务实训操作文档.md#6",
+      "source": "ssh/CentOS7 SSH服务实训操作文档.md",
+      "heading": "预期结果",
+      "chars": 33,
+      "preview": "命令行提示符从客户端变成服务端，代表已经远程进入服务器。 ---"
+    },
+    {
+      "chunk_id": "LNMP/CentOS7 LNMP平台搭建实训操作文档.md#10",
+      "source": "LNMP/CentOS7 LNMP平台搭建实训操作文档.md",
+      "heading": "4.3 写一个好看的静态首页",
+      "chars": 35,
+      "preview": "先看一个\"能看\"的页面长什么样。把默认首页替换成下面这份带样式的版本："
+    },
+    {
+      "chunk_id": "计划任务/task.txt#2",
+      "source": "计划任务/task.txt",
+      "heading": null,
+      "chars": 36,
+      "preview": "所有练习都使用这个crontab -e，，上传带有姓名+学号的主机名截图"
+    },
+    {
+      "chunk_id": "日志/日志分模块演示.md#19",
+      "source": "日志/日志分模块演示.md",
+      "heading": "案例四：综合实训 —— 3 个真实故障排查",
+      "chars": 37,
+      "preview": "> 本案例把前面所有知识点串起来，模拟企业真实场景，**要求独立完成**。"
+    },
+    {
+      "chunk_id": "计划任务/cron.md#11",
+      "source": "计划任务/cron.md",
+      "heading": "练习模块 4：crontab 排错实操",
+      "chars": 38,
+      "preview": "> 常见故障现象：crontab -l 看到任务，但是任务没有输出，不执行。"
+    },
+    {
+      "chunk_id": "ssh/CentOS7 SSH服务实训操作文档.md#13",
+      "source": "ssh/CentOS7 SSH服务实训操作文档.md",
+      "heading": "任务4：重点实训——SSH密钥免密登录",
+      "chars": 39,
+      "preview": "> 目标：客户端47免密登录服务端46，不需要输密码 > 全程在客户端47执行"
+    },
+    {
+      "chunk_id": "rpm-yum-编译安装/RPM-YUM.md#25",
+      "source": "rpm-yum-编译安装/RPM-YUM.md",
+      "heading": "5.2 验证所有软件包",
+      "chars": 40,
+      "preview": "``` # 验证系统中所有已安装的软件包 rpm -Va ``` ------"
+    },
+    {
+      "chunk_id": "ssh/CentOS7 SSH服务实训操作文档.md#24",
+      "source": "ssh/CentOS7 SSH服务实训操作文档.md",
+      "heading": "任务5：scp安全文件传输",
+      "chars": 40,
+      "preview": "> 基于SSH的加密文件传输，格式和本地cp类似，远程地址加`用户@IP:路径`"
+    },
+    {
+      "chunk_id": "计划任务/cron.md#13",
+      "source": "计划任务/cron.md",
+      "heading": "练习模块 5：实战案例上机练习",
+      "chars": 41,
+      "preview": "> 全部使用绝对路径，输出重定向日志，复杂逻辑写脚本，crontab 只调用脚本。"
+    },
+    {
+      "chunk_id": "计划任务/计划任务.txt#10",
+      "source": "计划任务/计划任务.txt",
+      "heading": "cron.d目录定时任务",
+      "chars": 42,
+      "preview": "[root@python-flask cron.d]# cd /etc/cron.d"
+    },
+    {
+      "chunk_id": "Nginx/CentOS7 Nginx服务实训操作文档（含安全优化拓展）.md#27",
+      "source": "Nginx/CentOS7 Nginx服务实训操作文档（含安全优化拓展）.md",
+      "heading": "8.3 语法检查与应用",
+      "chars": 43,
+      "preview": "```bash nginx -t systemctl reload nginx ```"
+    },
+    {
+      "chunk_id": "ssh/ssh.docx#3",
+      "source": "ssh/ssh.docx",
+      "heading": "查看服务端的网卡IP",
+      "chars": 43,
+      "preview": "再输入一次密码，后面直接连接的时候就不需要再输入密码了 可以看到客户端推送过来的公钥"
+    },
+    {
+      "chunk_id": "rpm-yum-编译安装/RPM-YUM.md#22",
+      "source": "rpm-yum-编译安装/RPM-YUM.md",
+      "heading": "4.2 强制卸载",
+      "chars": 44,
+      "preview": "``` # 强制卸载（忽略依赖关系） rpm -e --nodeps nginx ```"
+    },
+    {
+      "chunk_id": "计划任务/cron.md#2",
+      "source": "计划任务/cron.md",
+      "heading": "练习目标",
+      "chars": 44,
+      "preview": "掌握 at 一次性定时任务创建、查看、删除；区分 at（一次性）和 cron（周期性）。"
+    },
+    {
+      "chunk_id": "LNMP/CentOS7 LNMP平台搭建实训操作文档.md#29",
+      "source": "LNMP/CentOS7 LNMP平台搭建实训操作文档.md",
+      "heading": "10.2 写带样式的列表页",
+      "chars": 46,
+      "preview": "```bash vim /usr/share/nginx/html/news.php ```"
+    },
+    {
+      "chunk_id": "dhcp/dhcp实验.md#11",
+      "source": "dhcp/dhcp实验.md",
+      "heading": "步骤 9：等待客户端测试后，查看租约",
+      "chars": 47,
+      "preview": "``` cat /var/lib/dhcpd/dhcpd.leases ``` ------"
+    },
+    {
+      "chunk_id": "dhcp/dhcp实验.md#12",
+      "source": "dhcp/dhcp实验.md",
+      "heading": "🔵 操作 B：DHCP 客户端（主机名：dhcp-client，原来静态 192.168.203.47）",
+      "chars": 48,
+      "preview": "> ⚠️ 重点：这台**必须删掉静态 IP 配置，改成 dhcp**，保留静态 IP 实验无效！"
+    },
+    {
+      "chunk_id": "LNMP/CentOS7 LNMP平台搭建实训操作文档.md#48",
+      "source": "LNMP/CentOS7 LNMP平台搭建实训操作文档.md",
+      "heading": "12.2 写页面",
+      "chars": 50,
+      "preview": "```bash vim /usr/share/nginx/html/hometown.php ```"
+    },
+    {
+      "chunk_id": "rpm-yum-编译安装/RPM-YUM.md#23",
+      "source": "rpm-yum-编译安装/RPM-YUM.md",
+      "heading": "4.3 删除所有匹配版本",
+      "chars": 53,
+      "preview": "``` # 删除所有匹配nginx的软件包版本 rpm -e --allmatches nginx ```"
+    },
+    {
+      "chunk_id": "Nginx/CentOS7 Nginx服务实训操作文档（含安全优化拓展）.md#12",
+      "source": "Nginx/CentOS7 Nginx服务实训操作文档（含安全优化拓展）.md",
+      "heading": "验证",
+      "chars": 56,
+      "preview": "客户端刷新浏览器（按 Ctrl+F5 强制刷新，避免浏览器缓存旧页面）。 ✅ 显示自己写的网页内容，任务完成。"
+    },
+    {
+      "chunk_id": "日志/日志分模块演示.md#2",
+      "source": "日志/日志分模块演示.md",
+      "heading": "实验目的",
+      "chars": 56,
+      "preview": "1. 知道日志在系统里的存放位置 2. 看懂一条日志的组成结构 3. 理解日志优先级数字的含义（数字越小越严重）"
+    },
+    {
+      "chunk_id": "dhcp/dhcp实验.md#13",
+      "source": "dhcp/dhcp实验.md",
+      "heading": "步骤 1：修改主机名",
+      "chars": 58,
+      "preview": "``` hostnamectl set-hostname dhcp-client bash hostname ```"
+    },
+    {
+      "chunk_id": "Nginx-负载均衡/CentOS7 LVS负载均衡集群实训操作文档（修订版）.md#30",
+      "source": "Nginx-负载均衡/CentOS7 LVS负载均衡集群实训操作文档（修订版）.md",
+      "heading": "8.1 模拟 RS1 故障",
+      "chars": 59,
+      "preview": "```bash # 在 RS1（192.168.120.46）上执行 systemctl stop nginx ```"
+    },
+    {
+      "chunk_id": "ssh/CentOS7 SSH服务实训操作文档.md#16",
+      "source": "ssh/CentOS7 SSH服务实训操作文档.md",
+      "heading": "步骤 3：测试免密登录",
+      "chars": 59,
+      "preview": "``` ssh root@192.168.203.46 ``` ✅ 预期结果：不再提示输入密码，直接登录进入服务端。"
+    },
+    {
+      "chunk_id": "rpm-yum-编译安装/RPM-YUM.md#1",
+      "source": "rpm-yum-编译安装/RPM-YUM.md",
+      "heading": null,
+      "chars": 61,
+      "preview": "好的，这是您要的关于RPM命令的详细Markdown文档，内容涵盖了完整的参数列表和在CentOS 7上的可操作实战案例。"
+    },
+    {
+      "chunk_id": "计划任务/计划任务.txt#1",
+      "source": "计划任务/计划任务.txt",
+      "heading": null,
+      "chars": 61,
+      "preview": "先安装at命令（默认的centos7是没有的） [root@localhost ~]# yum install at -y"
+    },
+    {
+      "chunk_id": "dhcp/dhcp实验.md#9",
+      "source": "dhcp/dhcp实验.md",
+      "heading": "步骤 7：指定监听网卡",
+      "chars": 62,
+      "preview": "``` vim /etc/sysconfig/dhcpd ``` 写入： ``` DHCPDARGS=ens33 ```"
+    },
+    {
+      "chunk_id": "rpm-yum-编译安装/RPM-YUM.md#68",
+      "source": "rpm-yum-编译安装/RPM-YUM.md",
+      "heading": "2. `gcc intro.c -o intro`",
+      "chars": 63,
+      "preview": "属于**规则命令**，上面的条件满足就执行 调用 gcc 编译器，把`intro.c`源码编译，输出可执行文件`intro`。"
+    },
+    {
+      "chunk_id": "计划任务/计划任务.txt#4",
+      "source": "计划任务/计划任务.txt",
+      "heading": "查询待执行的任务编号",
+      "chars": 63,
+      "preview": "[root@localhost ~]# atq 4 Mon Oct 12 14:15:00 2026 a root"
+    },
+    {
+      "chunk_id": "rpm-yum-编译安装/RPM-YUM.md#69",
+      "source": "rpm-yum-编译安装/RPM-YUM.md",
+      "heading": "3. `clean:`",
+      "chars": 65,
+      "preview": "`clean` 是**伪目标**，不是文件，不会自动执行。 只有你手动敲 `make clean` 的时候，才会执行它下面的命令。"
+    },
+    {
+      "chunk_id": "计划任务/cron.md#9",
+      "source": "计划任务/cron.md",
+      "heading": "练习模块 3：系统级 crontab 任务实操",
+      "chars": 66,
+      "preview": "> 用户级：`crontab -e`；系统级：`/etc/crontab`、`/etc/cron.d/`，**多一个执行用户字段**"
+    },
+    {
+      "chunk_id": "rpm-yum-编译安装/RPM-YUM.md#65",
+      "source": "rpm-yum-编译安装/RPM-YUM.md",
+      "heading": "执行命令",
+      "chars": 68,
+      "preview": "``` # 执行编译，自动找Makefile make # 运行程序 ./intro # 清理编译生成文件 make clean ```"
+    },
+    {
+      "chunk_id": "rpm-yum-编译安装/RPM-YUM.md#71",
+      "source": "rpm-yum-编译安装/RPM-YUM.md",
+      "heading": "CentOS7 Nginx 源码编译安装完整实操文档（Markdown）",
+      "chars": 68,
+      "preview": "> 环境：CentOS 7 x86_64，源码编译三步曲：`./configure` → `make` → `make install`"
+    },
+    {
+      "chunk_id": "日志/日志分模块演示.md#9",
+      "source": "日志/日志分模块演示.md",
+      "heading": "步骤3：组合使用（tail + grep）",
+      "chars": 68,
+      "preview": "```bash # 实时查看所有错误日志 tail -f /var/log/messages | grep -i \"error\" ```"
+    },
+    {
+      "chunk_id": "rpm-yum-编译安装/RPM-YUM.md#21",
+      "source": "rpm-yum-编译安装/RPM-YUM.md",
+      "heading": "4.1 标准卸载",
+      "chars": 69,
+      "preview": "``` # 卸载nginx软件包 rpm -e nginx # 注意：这里使用软件包名称\"nginx\"，而不是完整的软件包文件名 ```"
+    },
+    {
+      "chunk_id": "rpm-yum-编译安装/RPM-YUM.md#38",
+      "source": "rpm-yum-编译安装/RPM-YUM.md",
+      "heading": "场景一：查询软件包信息",
+      "chars": 70,
+      "preview": "![image-20260914185840463](RPM-YUM.assets/image-20260914185840463.png)"
+    },
+    {
+      "chunk_id": "日志/日志分模块演示.md#17",
+      "source": "日志/日志分模块演示.md",
+      "heading": "![image-20261020112449371](日志分模块演示.assets/image-20261020112449371.png)",
+      "chars": 70,
+      "preview": "![image-20261020112608077](日志分模块演示.assets/image-20261020112608077.png)"
+    },
+    {
+      "chunk_id": "日志/日志分模块演示.md#13",
+      "source": "日志/日志分模块演示.md",
+      "heading": "实验目的",
+      "chars": 71,
+      "preview": "1. 看懂 rsyslog 配置文件的规则格式 2. 学会把指定级别的日志单独输出到文件 3. 掌握 logrotate 的作用和手动轮转方法"
+    },
+    {
+      "chunk_id": "dhcp/dhcp.docx#4",
+      "source": "dhcp/dhcp.docx",
+      "heading": "客户端",
+      "chars": 72,
+      "preview": "重启网络 service network restart 释放IP && 申请 dhclient -r && dhclient ens33"
+    },
+    {
+      "chunk_id": "dhcp/dhcp实验.md#4",
+      "source": "dhcp/dhcp实验.md",
+      "heading": "步骤 2：关闭防火墙、SELinux",
+      "chars": 73,
+      "preview": "``` systemctl stop firewalld systemctl disable firewalld setenforce 0 ```"
+    },
+    {
+      "chunk_id": "dhcp/dhcp实验.md#14",
+      "source": "dhcp/dhcp实验.md",
+      "heading": "步骤 2：关闭防火墙、SELinux",
+      "chars": 73,
+      "preview": "``` systemctl stop firewalld systemctl disable firewalld setenforce 0 ```"
+    },
+    {
+      "chunk_id": "Nginx-负载均衡/CentOS7 LVS负载均衡集群实训操作文档（修订版）.md#20",
+      "source": "Nginx-负载均衡/CentOS7 LVS负载均衡集群实训操作文档（修订版）.md",
+      "heading": "6.1 安装 ipvsadm",
+      "chars": 73,
+      "preview": "```bash yum install -y ipvsadm # 确认安装成功（能输出版本和规则数即为成功） ipvsadm -L -n ```"
+    },
+    {
+      "chunk_id": "rpm-yum-编译安装/RPM-YUM.md#17",
+      "source": "rpm-yum-编译安装/RPM-YUM.md",
+      "heading": "2.4 忽略依赖安装",
+      "chars": 74,
+      "preview": "``` # 忽略依赖关系安装（慎用） rpm -ivh --nodeps nginx-1.20.1-1.el7.ngx.x86_64.rpm ```"
+    },
+    {
+      "chunk_id": "rpm-yum-编译安装/apache.md#8",
+      "source": "rpm-yum-编译安装/apache.md",
+      "heading": "5. make 编译",
+      "chars": 75,
+      "preview": "``` make -j2 ``` > 教学实验直接`make`；多核服务器可用`make -j2`加速 出现 error 代表编译失败，排查错误日志"
+    },
+    {
+      "chunk_id": "rpm-yum-编译安装/RPM-YUM.md#52",
+      "source": "rpm-yum-编译安装/RPM-YUM.md",
+      "heading": "1. 查看 YUM 操作历史",
+      "chars": 75,
+      "preview": "``` yum history ``` - **功能说明**：显示所有 YUM 操作的历史记录。 - **使用场景**：审计系统变更，查找问题根源。"
+    },
+    {
+      "chunk_id": "rpm-yum-编译安装/RPM-YUM.md#91",
+      "source": "rpm-yum-编译安装/RPM-YUM.md",
+      "heading": "5. make 编译",
+      "chars": 75,
+      "preview": "``` make -j2 ``` > 教学实验直接`make`；多核服务器可用`make -j2`加速 出现 error 代表编译失败，排查错误日志"
+    },
+    {
+      "chunk_id": "ssh/CentOS7 SSH服务实训操作文档.md#17",
+      "source": "ssh/CentOS7 SSH服务实训操作文档.md",
+      "heading": "步骤 4：验证服务端公钥文件",
+      "chars": 75,
+      "preview": "在服务端 46 执行，能看到客户端 47 的公钥内容： ``` cat /root/.ssh/authorized_keys ``` ------"
+    },
+    {
+      "chunk_id": "dhcp/dhcp实验.md#7",
+      "source": "dhcp/dhcp实验.md",
+      "heading": "步骤 5：复制配置模板（CentOS7 默认配置是空）",
+      "chars": 76,
+      "preview": "``` cp /usr/share/doc/dhcp-4.2.5/dhcpd.conf.example /etc/dhcp/dhcpd.conf ```"
+    },
+    {
+      "chunk_id": "LNMP/CentOS7 LNMP平台搭建实训操作文档.md#35",
+      "source": "LNMP/CentOS7 LNMP平台搭建实训操作文档.md",
+      "heading": "十一、任务8：权限设置与 403/500 排错（重点）",
+      "chars": 76,
+      "preview": "> 这一章是 LNMP 相比 LAMP 最容易翻车的地方。因为 **Nginx 和 php-fpm 是两个不同用户身份的进程**，权限必须同时满足两边。"
+    },
+    {
+      "chunk_id": "rpm-yum-编译安装/RPM-YUM.md#16",
+      "source": "rpm-yum-编译安装/RPM-YUM.md",
+      "heading": "2.3 强制安装",
+      "chars": 76,
+      "preview": "``` # 强制安装，覆盖已安装的冲突版本 rpm -ivh --force nginx-1.20.1-1.el7.ngx.x86_64.rpm ```"
+    },
+    {
+      "chunk_id": "计划任务/cron.md#22",
+      "source": "计划任务/cron.md",
+      "heading": "案例 3：磁盘监控模拟",
+      "chars": 76,
+      "preview": "每 10 分钟采集磁盘信息写入日志 ``` */10 * * * * /bin/df -h >> /root/disk_monitor.log ```"
+    },
+    {
+      "chunk_id": "ssh/CentOS7 SSH服务实训操作文档.md#9",
+      "source": "ssh/CentOS7 SSH服务实训操作文档.md",
+      "heading": "任务3：sshd安全配置案例（在服务端192.168.203.46操作）",
+      "chars": 78,
+      "preview": "> 所有配置文件路径：`/etc/ssh/sshd_config` > 改完任何配置，必须重启sshd生效：`systemctl restart sshd`"
+    },
+    {
+      "chunk_id": "rpm-yum-编译安装/RPM-YUM.md#48",
+      "source": "rpm-yum-编译安装/RPM-YUM.md",
+      "heading": "1. 卸载软件包",
+      "chars": 79,
+      "preview": "``` yum remove -y nginx ``` - **功能说明**：卸载`nginx`软件包。 - **使用场景**：不再需要某个软件时进行清理。"
+    },
+    {
+      "chunk_id": "rpm-yum-编译安装/RPM-YUM.md#50",
+      "source": "rpm-yum-编译安装/RPM-YUM.md",
+      "heading": "1. 查看当前启用的仓库",
+      "chars": 79,
+      "preview": "``` yum repolist ``` - **功能说明**：列出所有已启用的 YUM 仓库。 - **使用场景**：检查仓库配置是否正确，确认软件来源。"
+    },
+    {
+      "chunk_id": "rpm-yum-编译安装/RPM-YUM.md#63",
+      "source": "rpm-yum-编译安装/RPM-YUM.md",
+      "heading": "考点汇总",
+      "chars": 79,
+      "preview": "- `-E`：只做预处理，输出`.i` - `-S`：生成汇编代码`.s` - `-c`：生成目标文件`.o`，**不链接** - `-o`：指定输出文件名称"
+    },
+    {
+      "chunk_id": "计划任务/计划任务.txt#2",
+      "source": "计划任务/计划任务.txt",
+      "heading": "启动at服务 （一次性的计划任务） atd",
+      "chars": 80,
+      "preview": "[root@localhost ~]# systemctl start atd [root@localhost ~]# systemctl enable atd"
+    },
+    {
+      "chunk_id": "dhcp/dhcp实验.md#3",
+      "source": "dhcp/dhcp实验.md",
+      "heading": "步骤 1：修改主机名",
+      "chars": 81,
+      "preview": "``` hostnamectl set-hostname dhcp-server # 重新登录或者执行下面生效 bash # 查看主机名 hostname ```"
+    },
+    {
+      "chunk_id": "日志/日志分模块演示.md#3",
+      "source": "日志/日志分模块演示.md",
+      "heading": "步骤1：查看 /var/log 目录下有哪些日志文件",
+      "chars": 81,
+      "preview": "```bash ls /var/log/ ``` **预期结果**：能看到 `messages`、`secure`、`boot.log`、`cron` 等文件。"
+    },
+    {
+      "chunk_id": "计划任务/cron.md#6",
+      "source": "计划任务/cron.md",
+      "heading": "实操 2：定时任务备份（生产习惯）",
+      "chars": 81,
+      "preview": "``` crontab -l > /root/mycron_backup.txt # 查看备份文件 cat /root/mycron_backup.txt ```"
+    },
+    {
+      "chunk_id": "ssh/CentOS7 SSH服务实训操作文档.md#25",
+      "source": "ssh/CentOS7 SSH服务实训操作文档.md",
+      "heading": "客户端上传文件到服务端",
+      "chars": 86,
+      "preview": "```bash # 在客户端47执行，把本地test.txt传到服务端/root目录 scp test.txt root@192.168.203.46:/root/ ```"
+    },
+    {
+      "chunk_id": "rpm-yum-编译安装/RPM-YUM.md#11",
+      "source": "rpm-yum-编译安装/RPM-YUM.md",
+      "heading": "1.4 查询软件包安装的文件",
+      "chars": 87,
+      "preview": "``` # 列出bash软件包安装的所有文件 rpm -ql bash # 只查看配置文件 rpm -qc bash # 只查看文档文件 rpm -qd bash ```"
+    },
+    {
+      "chunk_id": "日志/日志分模块演示.md#6",
+      "source": "日志/日志分模块演示.md",
+      "heading": "实验目的",
+      "chars": 87,
+      "preview": "1. 会用 tail、grep 查看文本日志 2. 会用 journalctl 查看 systemd 二进制日志 3. 会区分\"看文本文件\"和\"看systemd日志\"两种情况"
+    },
+    {
+      "chunk_id": "rpm-yum-编译安装/RPM-YUM.md#41",
+      "source": "rpm-yum-编译安装/RPM-YUM.md",
+      "heading": "3. 列出所有已安装的软件包",
+      "chars": 88,
+      "preview": "``` yum list installed ``` - **功能说明**：列出系统上所有已安装的 RPM 软件包。 - **使用场景**：系统审计、检查特定软件是否已安装。"
+    },
+    {
+      "chunk_id": "dhcp/dhcp实验.md#16",
+      "source": "dhcp/dhcp实验.md",
+      "heading": "步骤 4：重启网卡，释放旧静态缓存，重新获取 IP",
+      "chars": 89,
+      "preview": "``` systemctl restart network # 释放原来的地址 dhclient -r # 向dhcp-server申请IP dhclient ens33 ```"
+    },
+    {
+      "chunk_id": "Nginx/CentOS7 Nginx服务实训操作文档（含安全优化拓展）.md#13",
+      "source": "Nginx/CentOS7 Nginx服务实训操作文档（含安全优化拓展）.md",
+      "heading": "恢复命令（可选）",
+      "chars": 89,
+      "preview": "```bash cp /usr/share/nginx/html/index.html.bak /usr/share/nginx/html/index.html ``` ---"
+    },
+    {
+      "chunk_id": "rpm-yum-编译安装/RPM-YUM.md#46",
+      "source": "rpm-yum-编译安装/RPM-YUM.md",
+      "heading": "4. 仅更新指定软件包",
+      "chars": 89,
+      "preview": "``` yum update -y nginx ``` - **功能说明**：仅将`nginx`软件包更新到最新版本。 - **使用场景**：只更新特定服务，避免影响其他组件。"
+    },
+    {
+      "chunk_id": "计划任务/cron.md#4",
+      "source": "计划任务/cron.md",
+      "heading": "练习目标",
+      "chars": 89,
+      "preview": "掌握`crontab -e、-l、-r`；创建、查看、备份、删除用户级定时任务；验证任务执行。 > 危险提醒：`crontab -r`直接清空全部任务，无确认！操作前必须备份！"
+    },
+    {
+      "chunk_id": "Nginx/CentOS7 Nginx服务实训操作文档（含安全优化拓展）.md#16",
+      "source": "Nginx/CentOS7 Nginx服务实训操作文档（含安全优化拓展）.md",
+      "heading": "恢复命令",
+      "chars": 90,
+      "preview": "```bash vim /etc/nginx/nginx.conf # 改回 listen 80; nginx -t systemctl reload nginx ``` ---"
+    },
+    {
+      "chunk_id": "Nginx/CentOS7 Nginx服务实训操作文档（含安全优化拓展）.md#20",
+      "source": "Nginx/CentOS7 Nginx服务实训操作文档（含安全优化拓展）.md",
+      "heading": "验证",
+      "chars": 93,
+      "preview": "`http://192.168.203.46/` → 显示\"站点根页面 /\" `http://192.168.203.46/images/` → 显示\"图片目录页面 /images/\""
+    },
+    {
+      "chunk_id": "Nginx/CentOS7 Nginx服务实训操作文档（含安全优化拓展）.md#23",
+      "source": "Nginx/CentOS7 Nginx服务实训操作文档（含安全优化拓展）.md",
+      "heading": "八、实训任务5：基于端口的虚拟主机",
+      "chars": 93,
+      "preview": "![image-20261107163718077](CentOS7 Nginx服务实训操作文档（含安全优化拓展）.assets/image-20261107163718077.png)"
+    },
+    {
+      "chunk_id": "Nginx/CentOS7 Nginx服务实训操作文档（含安全优化拓展）.md#29",
+      "source": "Nginx/CentOS7 Nginx服务实训操作文档（含安全优化拓展）.md",
+      "heading": "九、实训任务6：基于域名的虚拟主机（重点）",
+      "chars": 93,
+      "preview": "**操作位置**：服务端配置 + 客户端 hosts 需求：同一个 IP、同一个 80 端口，用 `www.ng1.test` 和 `www.ng2.test` 两个域名区分两个网站。"
+    },
+    {
+      "chunk_id": "Nginx/CentOS7 Nginx服务实训操作文档（含安全优化拓展）.md#46",
+      "source": "Nginx/CentOS7 Nginx服务实训操作文档（含安全优化拓展）.md",
+      "heading": "12.5 网页重定向 rewrite（302 跳转）",
+      "chars": 93,
+      "preview": "![image-20261115134215332](CentOS7 Nginx服务实训操作文档（含安全优化拓展）.assets/image-20261115134215332.png)"
+    },
+    {
+      "chunk_id": "rpm-yum-编译安装/RPM-YUM.md#72",
+      "source": "rpm-yum-编译安装/RPM-YUM.md",
+      "heading": "1. 关闭防火墙与 selinux（实验环境可选）",
+      "chars": 94,
+      "preview": "``` # 关闭防火墙 systemctl stop firewalld systemctl disable firewalld # 关闭selinux setenforce 0 ```"
+    },
+    {
+      "chunk_id": "rpm-yum-编译安装/RPM-YUM.md#40",
+      "source": "rpm-yum-编译安装/RPM-YUM.md",
+      "heading": "2. 查看软件包详细信息",
+      "chars": 99,
+      "preview": "``` yum info nginx ``` - **功能说明**：显示`nginx`包的详细信息，包括版本、发布日期、大小、依赖关系和描述。 - **使用场景**：在安装前了解软件包的详细信息。"
+    },
+    {
+      "chunk_id": "rpm-yum-编译安装/RPM-YUM.md#43",
+      "source": "rpm-yum-编译安装/RPM-YUM.md",
+      "heading": "1. 安装单个软件包",
+      "chars": 99,
+      "preview": "``` yum install -y nginx ``` - **功能说明**：安装`nginx`软件包，`-y`参数表示自动确认所有提示。 - **使用场景**：快速安装所需软件，无需手动交互。"
+    },
+    {
+      "chunk_id": "Nginx/CentOS7 Nginx服务实训操作文档（含安全优化拓展）.md#37",
+      "source": "Nginx/CentOS7 Nginx服务实训操作文档（含安全优化拓展）.md",
+      "heading": "实训操作",
+      "chars": 100,
+      "preview": "1. 打开一个终端执行 `tail -f /var/log/nginx/access.log` 2. 另开终端在客户端访问几个页面 3. 观察访问日志中实时新增的记录，找到自己刚才访问的条目 ---"
+    },
+    {
+      "chunk_id": "ssh/CentOS7 SSH服务实训操作文档.md#4",
+      "source": "ssh/CentOS7 SSH服务实训操作文档.md",
+      "heading": "操作步骤（在客户端192.168.203.47执行）",
+      "chars": 100,
+      "preview": "1. 确认能ping通服务端 ```bash ping 192.168.203.46 ``` 2. 用root账号远程登录服务端 ```bash ssh root@192.168.203.46 ```"
+    },
+    {
+      "chunk_id": "计划任务/计划任务.txt#8",
+      "source": "计划任务/计划任务.txt",
+      "heading": "系统级计划任务 与 用户级计划任务的区别：多了一个指定用户执行，其他内容一样",
+      "chars": 100,
+      "preview": "[root@python-flask ~]# vim /etc/crontab */1 * * * * root /bin/echo \"系统级定时任务\" >> /var/log/sys_log.log"
+    },
+    {
+      "chunk_id": "rpm-yum-编译安装/RPM-YUM.md#62",
+      "source": "rpm-yum-编译安装/RPM-YUM.md",
+      "heading": "④ 链接（目标文件 → 可执行程序）",
+      "chars": 101,
+      "preview": "``` gcc hello.o -o hello ``` 参数解释： - `hello.o`：目标文件 - `-o hello`：把目标文件 + 系统库进行链接，生成最终可执行文件 `hello`"
+    },
+    {
+      "chunk_id": "计划任务/cron.md#7",
+      "source": "计划任务/cron.md",
+      "heading": "实操 3：删除单条任务（推荐方式）",
+      "chars": 101,
+      "preview": "``` crontab -e # 删除刚才 */5 的那一行，保存退出 crontab -l #确认任务消失 ``` > ⚠️不要直接执行 crontab -r，若要体验删除全部任务，先确认已经备份。"
+    },
+    {
+      "chunk_id": "Nginx-负载均衡/lvs.docx#7",
+      "source": "Nginx-负载均衡/lvs.docx",
+      "heading": "抑制ARP响应（all表示作用于所有网卡）",
+      "chars": 102,
+      "preview": "echo \"1\" > /proc/sys/net/ipv4/conf/all/arp_ignore echo \"2\" > /proc/sys/net/ipv4/conf/all/arp_announce"
+    },
+    {
+      "chunk_id": "rpm-yum-编译安装/RPM-YUM.md#44",
+      "source": "rpm-yum-编译安装/RPM-YUM.md",
+      "heading": "2. 安装多个软件包",
+      "chars": 104,
+      "preview": "``` yum install -y vim wget curl ``` - **功能说明**：同时安装`vim`, `wget`, `curl`三个软件包。 - **使用场景**：一次性安装多个常用工具。"
+    },
+    {
+      "chunk_id": "Nginx-负载均衡/lvs.docx#13",
+      "source": "Nginx-负载均衡/lvs.docx",
+      "heading": "故障模拟",
+      "chars": 105,
+      "preview": "如果我的rs1这台机器出现问题了，看能看到几个页面 [root@rs1-nginx ~]# nginx -s stop 在恢复rs1，就可以看到两个页面 [root@rs1-nginx ~]# nginx"
+    },
+    {
+      "chunk_id": "dhcp/dhcp实验.md#10",
+      "source": "dhcp/dhcp实验.md",
+      "heading": "步骤 8：启动服务、自启、排错",
+      "chars": 106,
+      "preview": "``` systemctl start dhcpd systemctl enable dhcpd systemctl status dhcpd # 启动失败就看日志 journalctl -u dhcpd ```"
+    },
+    {
+      "chunk_id": "Nginx-负载均衡/lvs.docx#5",
+      "source": "Nginx-负载均衡/lvs.docx",
+      "heading": "关闭nginx的长连接，响应完成就断开TCP",
+      "chars": 106,
+      "preview": "keepalive_timeout 0; 重新加载nginx [root@rs1-nginx ~]# nginx -s reload [root@rs2-nginx ~]# nginx -s reload"
+    },
+    {
+      "chunk_id": "rpm-yum-编译安装/RPM-YUM.md#53",
+      "source": "rpm-yum-编译安装/RPM-YUM.md",
+      "heading": "2. 撤销上一次 YUM 操作",
+      "chars": 106,
+      "preview": "``` yum history undo last ``` - **功能说明**：撤销最近一次的 YUM 操作（如安装、更新、删除）。 - **使用场景**：当错误执行了某个 YUM 命令后，快速恢复系统状态。"
+    },
+    {
+      "chunk_id": "ssh/CentOS7 SSH服务实训操作文档.md#5",
+      "source": "ssh/CentOS7 SSH服务实训操作文档.md",
+      "heading": "操作过程会看到的提示",
+      "chars": 106,
+      "preview": "- 第一次连接会提示：`Are you sure you want to continue connecting (yes/no)?`，输入`yes`回车 - 然后提示输入服务端root密码，输入后回车就登录成功"
+    },
+    {
+      "chunk_id": "Nginx/CentOS7 Nginx服务实训操作文档（含安全优化拓展）.md#10",
+      "source": "Nginx/CentOS7 Nginx服务实训操作文档（含安全优化拓展）.md",
+      "heading": "4.4 验证",
+      "chars": 108,
+      "preview": "客户端 192.168.203.47 打开浏览器访问： ``` http://192.168.203.46 ``` ✅ 看到 Nginx 默认欢迎页（Welcome to nginx!），说明安装成功。 ---"
+    },
+    {
+      "chunk_id": "rpm-yum-编译安装/apache.md#9",
+      "source": "rpm-yum-编译安装/apache.md",
+      "heading": "6. make install 安装",
+      "chars": 109,
+      "preview": "``` make install ``` > 作用：复制编译好的二进制程序、配置文件、网页文件到`--prefix`指定目录 ⚠️源码安装不会写入 rpm 数据库，`rpm -qa | grep httpd`查询不到"
+    },
+    {
+      "chunk_id": "rpm-yum-编译安装/RPM-YUM.md#39",
+      "source": "rpm-yum-编译安装/RPM-YUM.md",
+      "heading": "1. 搜索软件包",
+      "chars": 109,
+      "preview": "```bash yum search nginx ``` - **功能说明**：在所有可用仓库中搜索名称或摘要包含 \"nginx\" 的软件包。 - **使用场景**：当你知道软件的大致名称，但不确定确切的包名时使用。"
+    },
+    {
+      "chunk_id": "rpm-yum-编译安装/RPM-YUM.md#45",
+      "source": "rpm-yum-编译安装/RPM-YUM.md",
+      "heading": "3. 更新系统中所有软件包",
+      "chars": 109,
+      "preview": "``` yum update -y ``` - **功能说明**：更新系统中所有已安装的软件包到最新版本。 - **使用场景**：定期系统维护，确保系统安全和软件最新。**注意**：生产环境中应谨慎使用，建议先测试。"
+    },
+    {
+      "chunk_id": "rpm-yum-编译安装/RPM-YUM.md#49",
+      "source": "rpm-yum-编译安装/RPM-YUM.md",
+      "heading": "2. 卸载软件并清理孤立依赖",
+      "chars": 109,
+      "preview": "``` yum autoremove -y nginx ``` - **功能说明**：卸载`nginx`，并自动移除因`nginx`安装而产生且不再被其他包依赖的包。 - **使用场景**：彻底清理软件及其残留依赖。"
+    },
+    {
+      "chunk_id": "rpm-yum-编译安装/RPM-YUM.md#92",
+      "source": "rpm-yum-编译安装/RPM-YUM.md",
+      "heading": "6. make install 安装",
+      "chars": 109,
+      "preview": "``` make install ``` > 作用：复制编译好的二进制程序、配置文件、网页文件到`--prefix`指定目录 ⚠️源码安装不会写入 rpm 数据库，`rpm -qa | grep httpd`查询不到"
+    },
+    {
+      "chunk_id": "LNMP/CentOS7 LNMP平台搭建实训操作文档.md#34",
+      "source": "LNMP/CentOS7 LNMP平台搭建实训操作文档.md",
+      "heading": "10.3 中文乱码的完整处理",
+      "chars": 111,
+      "preview": "```html <meta charset=\"utf-8\"> ``` > 记忆口诀：**库表要 utf8mb4、连接要 SET NAMES、输出要 header、页面要 meta**。四层任缺一层都可能出问号。 ---"
+    },
+    {
+      "chunk_id": "计划任务/cron.md#16",
+      "source": "计划任务/cron.md",
+      "heading": "课堂任务",
+      "chars": 111,
+      "preview": "> 说明：`>>` 就是**追加模式**，不会覆盖原有内容。`* * * * *` 代表**每分钟执行一次**。 需要我把**清空任务、删除这 3 种定时任务**的命令也一并给你吗？ 任务 2 的三个内容我想按顺序输出"
+    },
+    {
+      "chunk_id": "rpm-yum-编译安装/RPM-YUM.md#9",
+      "source": "rpm-yum-编译安装/RPM-YUM.md",
+      "heading": "1.2 查询所有已安装软件包",
+      "chars": 113,
+      "preview": "``` # 列出所有已安装软件包 rpm -qa # 统计已安装软件包数量 rpm -qa | wc -l # 查找特定软件包（例如查找所有包含\"python\"的软件包） rpm -qa | grep python ```"
+    },
+    {
+      "chunk_id": "Nginx/CentOS7 Nginx服务实训操作文档（含安全优化拓展）.md#33",
+      "source": "Nginx/CentOS7 Nginx服务实训操作文档（含安全优化拓展）.md",
+      "heading": "9.4 验证",
+      "chars": 115,
+      "preview": "```bash # 先验证域名能解析到正确 IP ping -c 2 www.ng1.test # 再用 curl 测试 curl http://www.ng1.test curl http://www.ng2.test ```"
+    },
+    {
+      "chunk_id": "rpm-yum-编译安装/apache.md#5",
+      "source": "rpm-yum-编译安装/apache.md",
+      "heading": "3.1 编译安装 apr",
+      "chars": 115,
+      "preview": "``` cd apr-1.7.4 ./configure --prefix=/usr/local/apr make make install ``` ✅执行成功：无 error 报错，生成安装目录`/usr/local/apr`"
+    },
+    {
+      "chunk_id": "rpm-yum-编译安装/RPM-YUM.md#88",
+      "source": "rpm-yum-编译安装/RPM-YUM.md",
+      "heading": "3.1 编译安装 apr",
+      "chars": 115,
+      "preview": "``` cd apr-1.7.4 ./configure --prefix=/usr/local/apr make make install ``` ✅执行成功：无 error 报错，生成安装目录`/usr/local/apr`"
+    },
+    {
+      "chunk_id": "计划任务/计划任务.txt#7",
+      "source": "计划任务/计划任务.txt",
+      "heading": "删除计划任务",
+      "chars": 115,
+      "preview": "[root@localhost ~]# crontab -e # 删除配置文件里的任务 crontab: installing new crontab [root@localhost ~]# crontab -r # 直接删除任务"
+    }
+  ],
+  "long_chunks": [],
+  "duplicate_group_count": 14,
+  "duplicate_groups": [
+    [
+      {
+        "chunk_id": "dhcp/dhcp实验.md#4",
+        "source": "dhcp/dhcp实验.md",
+        "heading": "步骤 2：关闭防火墙、SELinux",
+        "chars": 73,
+        "preview": "``` systemctl stop firewalld systemctl disable firewalld setenforce 0 ```"
+      },
+      {
+        "chunk_id": "dhcp/dhcp实验.md#14",
+        "source": "dhcp/dhcp实验.md",
+        "heading": "步骤 2：关闭防火墙、SELinux",
+        "chars": 73,
+        "preview": "``` systemctl stop firewalld systemctl disable firewalld setenforce 0 ```"
+      }
+    ],
+    [
+      {
+        "chunk_id": "Nginx/CentOS7 Nginx服务实训操作文档（含安全优化拓展）.md#6",
+        "source": "Nginx/CentOS7 Nginx服务实训操作文档（含安全优化拓展）.md",
+        "heading": "四、实训任务1：Nginx 安装与基础服务管理",
+        "chars": 27,
+        "preview": "**操作位置**：服务端 192.168.203.46"
+      },
+      {
+        "chunk_id": "Nginx/CentOS7 Nginx服务实训操作文档（含安全优化拓展）.md#18",
+        "source": "Nginx/CentOS7 Nginx服务实训操作文档（含安全优化拓展）.md",
+        "heading": "七、实训任务4：location 路径匹配",
+        "chars": 27,
+        "preview": "**操作位置**：服务端 192.168.203.46"
+      }
+    ],
+    [
+      {
+        "chunk_id": "rpm-yum-编译安装/apache.md#1",
+        "source": "rpm-yum-编译安装/apache.md",
+        "heading": "CentOS7 httpd (Apache) 源码编译安装完整实操文档",
+        "chars": 140,
+        "preview": "环境：CentOS 7 x86_64，源码编译三步曲：`./configure → make → make install` > 说明：httpd 源码编译依赖 apr、apr-util，这两个是 Apache 底层依赖库，CentOS7 自带的版本过低，推荐一起源码编译安装。"
+      },
+      {
+        "chunk_id": "rpm-yum-编译安装/RPM-YUM.md#84",
+        "source": "rpm-yum-编译安装/RPM-YUM.md",
+        "heading": "CentOS7 httpd (Apache) 源码编译安装完整实操文档",
+        "chars": 140,
+        "preview": "环境：CentOS 7 x86_64，源码编译三步曲：`./configure → make → make install` > 说明：httpd 源码编译依赖 apr、apr-util，这两个是 Apache 底层依赖库，CentOS7 自带的版本过低，推荐一起源码编译安装。"
+      }
+    ],
+    [
+      {
+        "chunk_id": "rpm-yum-编译安装/apache.md#2",
+        "source": "rpm-yum-编译安装/apache.md",
+        "heading": "1. 关闭防火墙与 selinux",
+        "chars": 161,
+        "preview": "``` # 关闭防火墙 systemctl stop firewalld systemctl disable firewalld # 临时关闭selinux setenforce 0 ``` > 永久关闭 SELinux：修改 `/etc/selinux/config`，`SELINUX=disabled`，重启生效"
+      },
+      {
+        "chunk_id": "rpm-yum-编译安装/RPM-YUM.md#85",
+        "source": "rpm-yum-编译安装/RPM-YUM.md",
+        "heading": "1. 关闭防火墙与 selinux（实验环境可选）",
+        "chars": 161,
+        "preview": "``` # 关闭防火墙 systemctl stop firewalld systemctl disable firewalld # 临时关闭selinux setenforce 0 ``` > 永久关闭 SELinux：修改 `/etc/selinux/config`，`SELINUX=disabled`，重启生效"
+      }
+    ],
+    [
+      {
+        "chunk_id": "rpm-yum-编译安装/apache.md#3",
+        "source": "rpm-yum-编译安装/apache.md",
+        "heading": "2. 安装编译依赖环境",
+        "chars": 226,
+        "preview": "``` yum install -y gcc gcc-c++ make pcre-devel expat-devel libtool autoconf automake ``` 依赖说明： - `gcc gcc-c++`：C/C++ 编译器 - `make`：编译工具 - `pcre-devel`：支持 rewrite"
+      },
+      {
+        "chunk_id": "rpm-yum-编译安装/RPM-YUM.md#86",
+        "source": "rpm-yum-编译安装/RPM-YUM.md",
+        "heading": "2. 安装编译依赖环境",
+        "chars": 226,
+        "preview": "``` yum install -y gcc gcc-c++ make pcre-devel expat-devel libtool autoconf automake ``` 依赖说明： - `gcc gcc-c++`：C/C++ 编译器 - `make`：编译工具 - `pcre-devel`：支持 rewrite"
+      }
+    ],
+    [
+      {
+        "chunk_id": "rpm-yum-编译安装/apache.md#4",
+        "source": "rpm-yum-编译安装/apache.md",
+        "heading": "3. 下载 apr、apr-util、httpd 源码包",
+        "chars": 405,
+        "preview": "> httpd 2.4+ 必须 apr 和 apr-util，需要先编译安装 apr、apr-util，再编译 httpd > > **是 Apache httpd 的底层基础库，相当于 httpd 的底层操作系统适配层**。httpd 2.4 及以上版本**强制依赖 APR+APR-Util**，没有它 httpd "
+      },
+      {
+        "chunk_id": "rpm-yum-编译安装/RPM-YUM.md#87",
+        "source": "rpm-yum-编译安装/RPM-YUM.md",
+        "heading": "3. 下载 apr、apr-util、httpd 源码包",
+        "chars": 405,
+        "preview": "> httpd 2.4+ 必须 apr 和 apr-util，需要先编译安装 apr、apr-util，再编译 httpd > > **是 Apache httpd 的底层基础库，相当于 httpd 的底层操作系统适配层**。httpd 2.4 及以上版本**强制依赖 APR+APR-Util**，没有它 httpd "
+      }
+    ],
+    [
+      {
+        "chunk_id": "rpm-yum-编译安装/apache.md#5",
+        "source": "rpm-yum-编译安装/apache.md",
+        "heading": "3.1 编译安装 apr",
+        "chars": 115,
+        "preview": "``` cd apr-1.7.4 ./configure --prefix=/usr/local/apr make make install ``` ✅执行成功：无 error 报错，生成安装目录`/usr/local/apr`"
+      },
+      {
+        "chunk_id": "rpm-yum-编译安装/RPM-YUM.md#88",
+        "source": "rpm-yum-编译安装/RPM-YUM.md",
+        "heading": "3.1 编译安装 apr",
+        "chars": 115,
+        "preview": "``` cd apr-1.7.4 ./configure --prefix=/usr/local/apr make make install ``` ✅执行成功：无 error 报错，生成安装目录`/usr/local/apr`"
+      }
+    ],
+    [
+      {
+        "chunk_id": "rpm-yum-编译安装/apache.md#6",
+        "source": "rpm-yum-编译安装/apache.md",
+        "heading": "3.2 编译安装 apr-util（依赖上面的 apr）",
+        "chars": 164,
+        "preview": "``` cd ../apr-util-1.6.3 ./configure --prefix=/usr/local/apr-util --with-apr=/usr/local/apr make make install ``` 参数解释： `--with-apr=/usr/local/apr` 指定刚才编译好的 apr"
+      },
+      {
+        "chunk_id": "rpm-yum-编译安装/RPM-YUM.md#89",
+        "source": "rpm-yum-编译安装/RPM-YUM.md",
+        "heading": "3.2 编译安装 apr-util（依赖上面的 apr）",
+        "chars": 164,
+        "preview": "``` cd ../apr-util-1.6.3 ./configure --prefix=/usr/local/apr-util --with-apr=/usr/local/apr make make install ``` 参数解释： `--with-apr=/usr/local/apr` 指定刚才编译好的 apr"
+      }
+    ],
+    [
+      {
+        "chunk_id": "rpm-yum-编译安装/apache.md#7",
+        "source": "rpm-yum-编译安装/apache.md",
+        "heading": "4. httpd ./configure 预编译配置（重点）",
+        "chars": 681,
+        "preview": "> ``` cd /usr/local/src rm -rf httpd-2.4.57 httpd-2.4.57.tar.gz wget https://archive.apache.org/dist/httpd/httpd-2.4.57.tar.gz tar -zxvf httpd-2.4.57.tar.gz cd "
+      },
+      {
+        "chunk_id": "rpm-yum-编译安装/RPM-YUM.md#90",
+        "source": "rpm-yum-编译安装/RPM-YUM.md",
+        "heading": "4. httpd ./configure 预编译配置（重点）",
+        "chars": 681,
+        "preview": "> ``` cd /usr/local/src rm -rf httpd-2.4.57 httpd-2.4.57.tar.gz wget https://archive.apache.org/dist/httpd/httpd-2.4.57.tar.gz tar -zxvf httpd-2.4.57.tar.gz cd "
+      }
+    ],
+    [
+      {
+        "chunk_id": "rpm-yum-编译安装/apache.md#8",
+        "source": "rpm-yum-编译安装/apache.md",
+        "heading": "5. make 编译",
+        "chars": 75,
+        "preview": "``` make -j2 ``` > 教学实验直接`make`；多核服务器可用`make -j2`加速 出现 error 代表编译失败，排查错误日志"
+      },
+      {
+        "chunk_id": "rpm-yum-编译安装/RPM-YUM.md#91",
+        "source": "rpm-yum-编译安装/RPM-YUM.md",
+        "heading": "5. make 编译",
+        "chars": 75,
+        "preview": "``` make -j2 ``` > 教学实验直接`make`；多核服务器可用`make -j2`加速 出现 error 代表编译失败，排查错误日志"
+      }
+    ],
+    [
+      {
+        "chunk_id": "rpm-yum-编译安装/apache.md#9",
+        "source": "rpm-yum-编译安装/apache.md",
+        "heading": "6. make install 安装",
+        "chars": 109,
+        "preview": "``` make install ``` > 作用：复制编译好的二进制程序、配置文件、网页文件到`--prefix`指定目录 ⚠️源码安装不会写入 rpm 数据库，`rpm -qa | grep httpd`查询不到"
+      },
+      {
+        "chunk_id": "rpm-yum-编译安装/RPM-YUM.md#92",
+        "source": "rpm-yum-编译安装/RPM-YUM.md",
+        "heading": "6. make install 安装",
+        "chars": 109,
+        "preview": "``` make install ``` > 作用：复制编译好的二进制程序、配置文件、网页文件到`--prefix`指定目录 ⚠️源码安装不会写入 rpm 数据库，`rpm -qa | grep httpd`查询不到"
+      }
+    ],
+    [
+      {
+        "chunk_id": "rpm-yum-编译安装/apache.md#10",
+        "source": "rpm-yum-编译安装/apache.md",
+        "heading": "7. httpd 源码安装目录结构说明 /usr/local/httpd",
+        "chars": 223,
+        "preview": "``` /usr/local/httpd ├── bin/httpd # httpd主程序二进制 ├── conf/httpd.conf # 主配置文件 ├── htdocs/ # 默认网页根目录（默认首页index.html） ├── logs/ # 访问日志access_log、错误日志error_log ├── "
+      },
+      {
+        "chunk_id": "rpm-yum-编译安装/RPM-YUM.md#93",
+        "source": "rpm-yum-编译安装/RPM-YUM.md",
+        "heading": "7. httpd 源码安装目录结构说明 /usr/local/httpd",
+        "chars": 223,
+        "preview": "``` /usr/local/httpd ├── bin/httpd # httpd主程序二进制 ├── conf/httpd.conf # 主配置文件 ├── htdocs/ # 默认网页根目录（默认首页index.html） ├── logs/ # 访问日志access_log、错误日志error_log ├── "
+      }
+    ],
+    [
+      {
+        "chunk_id": "rpm-yum-编译安装/apache.md#11",
+        "source": "rpm-yum-编译安装/apache.md",
+        "heading": "8. httpd 启停命令（源码安装无 systemd 服务，直接执行二进制）",
+        "chars": 376,
+        "preview": "``` # 启动httpd /usr/local/httpd/bin/httpd # 停止httpd（优雅停止，处理完现有连接再退出） /usr/local/httpd/bin/httpd -k stop # 重载配置（修改conf后重载，不中断业务） /usr/local/httpd/bin/httpd -k gra"
+      },
+      {
+        "chunk_id": "rpm-yum-编译安装/RPM-YUM.md#94",
+        "source": "rpm-yum-编译安装/RPM-YUM.md",
+        "heading": "8. httpd 启停命令（源码安装无 systemd 服务，直接执行二进制）",
+        "chars": 376,
+        "preview": "``` # 启动httpd /usr/local/httpd/bin/httpd # 停止httpd（优雅停止，处理完现有连接再退出） /usr/local/httpd/bin/httpd -k stop # 重载配置（修改conf后重载，不中断业务） /usr/local/httpd/bin/httpd -k gra"
+      }
+    ],
+    [
+      {
+        "chunk_id": "ssh/CentOS7 SSH服务实训操作文档.md#1",
+        "source": "ssh/CentOS7 SSH服务实训操作文档.md",
+        "heading": "CentOS7 SSH服务配置 实训操作文档",
+        "chars": 3,
+        "preview": "---"
+      },
+      {
+        "chunk_id": "日志/日志分模块演示.md#1",
+        "source": "日志/日志分模块演示.md",
+        "heading": "CentOS7 Linux 日志管理 —— 分模块上机案例演示",
+        "chars": 3,
+        "preview": "---"
+      }
+    ]
+  ]
+}

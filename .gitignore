@@ -29,3 +29,5 @@ dist/
 
 # Local application database
 data/yunstack.sqlite3
+
+.tests/

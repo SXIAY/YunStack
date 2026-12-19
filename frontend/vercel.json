@@ -1,0 +1,7 @@
+{
+  "rewrites": [
+    { "source": "/chat", "destination": "/index.html" },
+    { "source": "/chat/:session_id", "destination": "/index.html" },
+    { "source": "/practice", "destination": "/index.html" }
+  ]
+}
