@@ -1,5 +1,6 @@
 """统一模型网关：适配 OpenAI 兼容中转的 Responses / Chat Completions 协议。"""
 
+import json
 import logging
 import time
 from dataclasses import dataclass
@@ -8,6 +9,85 @@ from typing import Any, AsyncGenerator, Iterator
 from openai import AsyncOpenAI, OpenAI
 
 logger = logging.getLogger(__name__)
+
+
+def _field(value: Any, name: str, default: Any = None) -> Any:
+    """同时读取 OpenAI SDK 对象和中转返回的字典。"""
+    if isinstance(value, dict):
+        return value.get(name, default)
+    return getattr(value, name, default)
+
+
+def _keys(value: Any) -> list[str]:
+    if isinstance(value, dict):
+        return [str(key) for key in value.keys()]
+    try:
+        return [str(key) for key in vars(value).keys()]
+    except TypeError:
+        return []
+
+
+def _text_value(value: Any) -> str:
+    """兼容字符串以及 content=[{"type":"text","text":"..."}] 结构。"""
+    if isinstance(value, str):
+        return value
+    if not isinstance(value, list):
+        return ""
+    parts: list[str] = []
+    for item in value:
+        text = _field(item, "text")
+        if isinstance(text, str):
+            parts.append(text)
+        elif isinstance(_field(item, "content"), str):
+            parts.append(_field(item, "content"))
+    return "".join(parts)
+
+
+RAW_BODY_LOG_LIMIT = 1200
+SECRET_HEADERS = {"authorization", "api-key", "x-api-key", "cookie"}
+
+
+def _redact(headers: Any) -> dict[str, str]:
+    """记录请求头时隐藏密钥，只保留排查需要的标识。"""
+    result: dict[str, str] = {}
+    for key, value in dict(headers or {}).items():
+        name = str(key)
+        result[name] = "***" if name.lower() in SECRET_HEADERS else str(value)
+    return result
+
+
+def _safe_json(text: str) -> Any:
+    try:
+        return json.loads(text)
+    except (TypeError, ValueError):
+        return None
+
+
+def _upstream_message(payload: Any) -> str:
+    """从中转返回体里取出上游错误信息，用于日志和报错。"""
+    if not isinstance(payload, dict):
+        return ""
+    error = payload.get("error")
+    if isinstance(error, dict):
+        message = error.get("message") or error.get("code") or error
+        return str(message)
+    if isinstance(error, str) and error:
+        return error
+    for name in ("message", "detail", "incomplete_details"):
+        value = payload.get(name)
+        if value:
+            return str(value)
+    return ""
+
+
+def _body_of(error: Exception) -> str:
+    """异常里附带的原始响应体，兼容不同 SDK 版本。"""
+    body = getattr(error, "body", None)
+    if body:
+        return str(body)[:RAW_BODY_LOG_LIMIT]
+    response = getattr(error, "response", None)
+    text = getattr(response, "text", None)
+    return str(text)[:RAW_BODY_LOG_LIMIT] if text else ""
 
 
 class ModelGatewayError(RuntimeError):
@@ -83,29 +163,67 @@ class _ResponseBuilder:
     def add_response(self, response: Any) -> None:
         """解析非流式 API 返回的完整响应对象。"""
         if self.protocol == "responses":
-            self.output_items = list(getattr(response, "output", None) or [])
-            text = getattr(response, "output_text", None)
-            if isinstance(text, str) and text:
+            self.output_items = list(_field(response, "output", None) or [])
+            text = _text_value(_field(response, "output_text"))
+            if text:
                 self.text_parts.append(text)
+            # 一些兼容中转不会填充 output_text，而是把文本放在 output.message.content。
+            if not text:
+                for item in self.output_items:
+                    if _field(item, "type") != "message":
+                        continue
+                    item_text = _text_value(_field(item, "content"))
+                    if item_text:
+                        self.text_parts.append(item_text)
+            logger.info(
+                "responses 原始响应结构：response_keys=%s output_count=%d "
+                "output_text_type=%s output_text_length=%d",
+                _keys(response)[:30],
+                len(self.output_items),
+                type(_field(response, "output_text")).__name__,
+                len(text),
+            )
             return
 
-        choices = getattr(response, "choices", None) or []
+        choices = _field(response, "choices", None) or []
         if not choices:
+            logger.warning(
+                "chat 原始响应没有 choices：response_type=%s response_keys=%s",
+                type(response).__name__,
+                _keys(response)[:30],
+            )
             return
-        message = getattr(choices[0], "message", None)
+        message = _field(choices[0], "message")
         if message is None:
+            logger.warning(
+                "chat 原始响应没有 message：choice_type=%s choice_keys=%s",
+                type(choices[0]).__name__,
+                _keys(choices[0])[:30],
+            )
             return
-        content = getattr(message, "content", None)
-        if isinstance(content, str) and content:
-            self.text_parts.append(content)
-        for call in getattr(message, "tool_calls", None) or []:
-            function = getattr(call, "function", None)
+        content = _field(message, "content")
+        content_text = _text_value(content)
+        reasoning = _field(message, "reasoning_content")
+        logger.info(
+            "chat 原始响应结构：finish_reason=%s message_keys=%s "
+            "content_type=%s content_length=%d reasoning_type=%s reasoning_length=%d",
+            _field(choices[0], "finish_reason"),
+            _keys(message)[:30],
+            type(content).__name__,
+            len(content_text),
+            type(reasoning).__name__,
+            len(reasoning) if isinstance(reasoning, str) else 0,
+        )
+        if content_text:
+            self.text_parts.append(content_text)
+        for call in _field(message, "tool_calls", None) or []:
+            function = _field(call, "function")
             if function is None:
                 continue
             self.calls[len(self.calls)] = {
-                "id": getattr(call, "id", "") or "",
-                "name": getattr(function, "name", "") or "",
-                "arguments": getattr(function, "arguments", "") or "{}",
+                "id": _field(call, "id", "") or "",
+                "name": _field(function, "name", "") or "",
+                "arguments": _field(function, "arguments", "") or "{}",
             }
 
     def build(self) -> ModelResponse:
@@ -284,12 +402,15 @@ class ModelGateway:
             if tool_choice is not None:
                 request["tool_choice"] = tool_choice
         logger.info(
-            "model_request protocol=%s model=%s tools=%d tool_choice=%s stream=%s",
+            "model_request protocol=%s base_url=%s model=%s tools=%d tool_choice=%s "
+            "stream=%s extra_headers=%s",
             protocol,
+            self.base_url,
             self.model,
             len(tools or []),
             request.get("tool_choice"),
             stream,
+            _redact(self._default_headers),
         )
         return request
 
@@ -297,6 +418,52 @@ class ModelGateway:
     def _raise_call_error(protocol: str, error: Exception) -> None:
         logger.exception("模型调用失败（协议：%s）", protocol)
         raise ModelGatewayError("模型服务暂时不可用，请检查中转地址、协议和模型名称。") from error
+
+    @staticmethod
+    def _raw_parts(raw_response: Any) -> tuple[str, Any, dict[str, str]]:
+        """从 with_raw_response 的返回值里取出响应体、状态码和响应头。"""
+        http = getattr(raw_response, "http_response", None) or getattr(raw_response, "response", None)
+        status = getattr(http, "status_code", None) or getattr(raw_response, "status_code", None)
+        headers = _redact(getattr(http, "headers", None) or getattr(raw_response, "headers", None))
+        try:
+            text = http.text if http is not None else ""
+        except Exception:  # 响应体不可重复读取时放弃原文，解析结果仍然可用。
+            text = ""
+        return text or "", status, headers
+
+    def _log_raw(self, protocol: str, text: str, status: Any, headers: dict[str, str]) -> None:
+        """记录中转的原始返回，这是排查「HTTP 200 但内容为空」的唯一可靠依据。"""
+        logger.info(
+            "model_raw protocol=%s status=%s response_headers=%s body=%s",
+            protocol,
+            status,
+            headers,
+            text[:RAW_BODY_LOG_LIMIT],
+        )
+
+    def _empty_result_detail(self, text: str, status: Any) -> str:
+        message = _upstream_message(_safe_json(text))
+        snippet = (text or "").strip().replace("\n", " ")[:300]
+        parts = [f"HTTP {status}" if status else "", f"上游信息：{message}" if message else "",
+                 f"返回体片段：{snippet}" if snippet else ""]
+        return "；".join(part for part in parts if part)
+
+    def _call(self, endpoint: Any, request: dict[str, Any]) -> tuple[Any, str, Any, dict[str, str]]:
+        """发起非流式请求，同时保留原始响应体；SDK 不支持时退回普通调用。"""
+        raw_endpoint = getattr(endpoint, "with_raw_response", None)
+        if raw_endpoint is None:
+            return endpoint.create(**request), "", None, {}
+        raw_response = raw_endpoint.create(**request)
+        text, status, headers = self._raw_parts(raw_response)
+        return raw_response.parse(), text, status, headers
+
+    async def _acall(self, endpoint: Any, request: dict[str, Any]) -> tuple[Any, str, Any, dict[str, str]]:
+        raw_endpoint = getattr(endpoint, "with_raw_response", None)
+        if raw_endpoint is None:
+            return await endpoint.create(**request), "", None, {}
+        raw_response = await raw_endpoint.create(**request)
+        text, status, headers = self._raw_parts(raw_response)
+        return raw_response.parse(), text, status, headers
 
     def complete(self, messages: list[dict], *, tools: list[dict] | None = None,
                  tool_choice: str | dict | None = None) -> ModelResponse:
@@ -309,7 +476,8 @@ class ModelGateway:
                 )
                 endpoint = client.responses if protocol == "responses" else client.chat.completions
                 builder = _ResponseBuilder(protocol)
-                raw_response = endpoint.create(**request)
+                raw_response, raw_text, status, headers = self._call(endpoint, request)
+                self._log_raw(protocol, raw_text, status, headers)
                 builder.add_response(raw_response)
                 response = builder.build()
                 logger.info(
@@ -319,16 +487,22 @@ class ModelGateway:
                     len(response.tool_calls),
                 )
                 if not response.content and not response.tool_calls:
+                    detail = self._empty_result_detail(raw_text, status)
                     if protocol != protocols[-1]:
-                        logger.warning("模型返回空结果，切换协议重试（%s -> 下一个）", protocol)
+                        logger.warning(
+                            "模型返回空结果（%s），切换协议重试（%s -> 下一个）",
+                            detail or "无原始响应体", protocol,
+                        )
                         continue
                     raise ModelGatewayError(
-                        f"模型通过 {protocol} 协议返回了空响应，请检查中转协议兼容性或模型配置。"
+                        f"模型通过 {protocol} 协议返回了空响应（{detail or '无原始响应体'}），"
+                        "请检查中转协议兼容性或模型配置。"
                     )
                 return response
             except ModelGatewayError:
                 raise
             except Exception as error:
+                logger.error("模型调用异常（协议：%s）原始响应：%s", protocol, _body_of(error))
                 if protocol == protocols[-1] or not self._fallback_allowed(error):
                     self._raise_call_error(protocol, error)
         raise ModelGatewayError("模型中转尚未配置。")
@@ -345,7 +519,8 @@ class ModelGateway:
                 )
                 endpoint = client.responses if protocol == "responses" else client.chat.completions
                 builder = _ResponseBuilder(protocol)
-                raw_response = await endpoint.create(**request)
+                raw_response, raw_text, status, headers = await self._acall(endpoint, request)
+                self._log_raw(protocol, raw_text, status, headers)
                 builder.add_response(raw_response)
                 response = builder.build()
                 logger.info(
@@ -355,19 +530,59 @@ class ModelGateway:
                     len(response.tool_calls),
                 )
                 if not response.content and not response.tool_calls:
+                    detail = self._empty_result_detail(raw_text, status)
                     if protocol != protocols[-1]:
-                        logger.warning("模型返回空结果，切换协议重试（%s -> 下一个）", protocol)
+                        logger.warning(
+                            "模型返回空结果（%s），切换协议重试（%s -> 下一个）",
+                            detail or "无原始响应体", protocol,
+                        )
                         continue
                     raise ModelGatewayError(
-                        f"模型通过 {protocol} 协议返回了空响应，请检查中转协议兼容性或模型配置。"
+                        f"模型通过 {protocol} 协议返回了空响应（{detail or '无原始响应体'}），"
+                        "请检查中转协议兼容性或模型配置。"
                     )
                 return response
             except ModelGatewayError:
                 raise
             except Exception as error:
+                logger.error("模型调用异常（协议：%s）原始响应：%s", protocol, _body_of(error))
                 if protocol == protocols[-1] or not self._fallback_allowed(error):
                     self._raise_call_error(protocol, error)
         raise ModelGatewayError("模型中转尚未配置。")
+
+    async def aprobe(self, messages: list[dict], *, tools: list[dict] | None = None,
+                     tool_choice: str | dict | None = None) -> list[dict]:
+        """诊断用：逐个协议发起请求并返回原始响应，不做任何解析和回退。"""
+        client = self._ensure_async_ready()
+        results: list[dict] = []
+        for protocol in self._protocols():
+            request = self._request(protocol, messages, tools, tool_choice, stream=False)
+            endpoint = client.responses if protocol == "responses" else client.chat.completions
+            started = time.perf_counter()
+            entry: dict[str, Any] = {
+                "protocol": protocol,
+                "base_url": self.base_url,
+                "model": self.model,
+                "request_headers": _redact(self._default_headers),
+                "request": {key: value for key, value in request.items() if key != "api_key"},
+            }
+            try:
+                _, raw_text, status, headers = await self._acall(endpoint, request)
+                entry.update({
+                    "status": status,
+                    "elapsed_ms": round((time.perf_counter() - started) * 1000, 1),
+                    "response_headers": headers,
+                    "raw_body": raw_text[:2000],
+                    "upstream_message": _upstream_message(_safe_json(raw_text)),
+                })
+            except Exception as error:
+                entry.update({
+                    "elapsed_ms": round((time.perf_counter() - started) * 1000, 1),
+                    "error": repr(error)[:500],
+                    "raw_body": _body_of(error),
+                })
+            results.append(entry)
+        return results
 
     @staticmethod
     def _log_stream(stage: str, protocol: str, started: float, outcome: str = "") -> None:

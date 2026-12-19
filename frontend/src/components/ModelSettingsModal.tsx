@@ -55,7 +55,10 @@ export default function ModelSettingsModal({ onClose }: Props) {
       setApiKey('')
       setMessage('聊天模型设置已保存，正在测试连接…')
       const result = await api.testModelSettings()
-      setMessage(`聊天模型连接成功：${result.reply || '模型已响应'}`)
+      if (!result.reply?.trim()) {
+        throw new Error('中转返回了空内容，不能判定为模型测试成功。')
+      }
+      setMessage(`聊天模型连接成功：${result.reply}`)
     } catch (e) {
       setError(e instanceof Error ? e.message : '保存或测试聊天模型失败')
     } finally { setBusy(false) }

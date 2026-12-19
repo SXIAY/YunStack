@@ -493,6 +493,21 @@ async def test_model_settings():
     return {"ok": True, "reply": result.content}
 
 
+@app.get("/api/settings/model/debug")
+async def debug_model_settings():
+    """诊断用：按当前意图识别请求原样调用中转，返回原始响应体。
+
+    线上出现「HTTP 200 但内容为空」时，用它直接看到中转真实返回了什么，
+    不需要翻日志。排查完成后建议删除或加鉴权，避免被他人消耗模型额度。
+    """
+    intent_request = agent._intent_request("什么是虚拟机？", None, None)
+    try:
+        results = await agent.model_gateway.aprobe(**intent_request)
+    except Exception as error:
+        raise HTTPException(status_code=502, detail=str(error)) from error
+    return {"ok": True, "results": results}
+
+
 def create_agent() -> YunStackAgent:
     """创建默认网关；前端可在运行时切换到任意 OpenAI 兼容中转。"""
     gateway = create_model_gateway()
@@ -566,6 +581,14 @@ async def chat_stream(
     async def events():
         request_started = time.perf_counter()
         try:
+            # 先发送一个很小的 SSE 事件，避免模型调用或数据库读取期间，
+            # 浏览器只能看到 200 响应头而不知道请求是否已经进入后端。
+            # 这不是模型推理结果，只表示 SSE 通道已经建立。
+            yield (
+                "event: status\n"
+                'data: {"stage":"request","state":"running",'
+                '"message":"已连接，正在处理你的问题..."}\n\n'
+            )
             # 在 try 内迭代生成器，意图识别和业务执行阶段的异常也能转为 SSE。
             stream = agent_runtime.astream_chat(
                 message=request.message,
@@ -602,8 +625,9 @@ async def chat_stream(
         events(),
         media_type="text/event-stream",
         headers={
-            "Cache-Control": "no-cache",
+            "Cache-Control": "no-cache, no-transform",
             "X-Accel-Buffering": "no",
+            "Connection": "keep-alive",
         },
     )
 
