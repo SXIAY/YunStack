@@ -291,8 +291,8 @@ async function streamChat(
   if (!completed) throw new Error('连接提前结束了，请重试。')
 }
 
-async function get<T>(path: string): Promise<T> {
-  const response = await fetchWithAuth(path)
+async function get<T>(path: string, options: RequestInit = {}): Promise<T> {
+  const response = await fetchWithAuth(path, options)
   if (!response.ok) throw await responseError(response)
   return response.json() as Promise<T>
 }
@@ -306,7 +306,7 @@ export const api = {
   logout: () => request<{ ok: boolean }>('/api/auth/logout'),
   streamChat,
   getSessions: (limit = 30) => get<{ conversations: SessionSummary[] }>(`/api/sessions?limit=${limit}`),
-  getPracticeQuizzes: () => get<{ quizzes: PracticeQuizItem[] }>('/api/practice/quizzes'),
+  getPracticeQuizzes: (signal?: AbortSignal) => get<{ quizzes: PracticeQuizItem[] }>('/api/practice/quizzes', { cache: 'no-store', signal }),
   getLatestSession: () => get<RestoredSession>('/api/sessions/latest'),
   getSession: (sessionId: string) => get<RestoredSession>(`/api/sessions/${encodeURIComponent(sessionId)}`),
   getModelSettings,

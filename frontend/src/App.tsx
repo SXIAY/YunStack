@@ -127,6 +127,10 @@ function WorkspaceApp({ user, onLogout }: { user: UserPublic; onLogout: () => vo
     navigate(nextView === 'practice' ? '/practice' : chatPath(currentSessionId))
   }
 
+  const handleChatQuizzesChanged = useCallback((quizzes: SessionQuizItem[]) => {
+    setPracticeEntryQuizzes(current => mergeQuizzes(current, quizzes))
+  }, [])
+
   function handleQuizIntent(sessionId: string) {
     if (sessionId) setCurrentSessionId(sessionId)
     setPracticeEntryQuizzes([])
@@ -181,12 +185,12 @@ function WorkspaceApp({ user, onLogout }: { user: UserPublic; onLogout: () => vo
       </header>
       <div className={view === 'chat' ? 'view-panel' : 'view-panel view-panel-hidden'} aria-hidden={view !== 'chat'}>
         <ChatPage selection={selection} newChatToken={newChatToken} onSessionIdChanged={handleSessionIdChanged} onSessionsChanged={() => void refreshSessions()}
-          onSessionLoadStart={setSessionLoadingId} onSessionLoadEnd={() => setSessionLoadingId('')} onQuizRequested={handleQuizRequested} onQuizPrepared={handleQuizPrepared} onQuizIntent={handleQuizIntent} onQuizIntentNavigate={handleQuizIntentNavigate} onQuizIntentFinished={() => setPracticeGenerating(false)} onQuizzesChanged={quizzes => setPracticeEntryQuizzes(current => mergeQuizzes(current, quizzes))} practiceUpdate={practiceUpdate} />
+          onSessionLoadStart={setSessionLoadingId} onSessionLoadEnd={() => setSessionLoadingId('')} onQuizRequested={handleQuizRequested} onQuizPrepared={handleQuizPrepared} onQuizIntent={handleQuizIntent} onQuizIntentNavigate={handleQuizIntentNavigate} onQuizIntentFinished={() => setPracticeGenerating(false)} onQuizzesChanged={handleChatQuizzesChanged} practiceUpdate={practiceUpdate} />
       </div>
       <div className={view === 'practice' ? 'view-panel' : 'view-panel view-panel-hidden'} aria-hidden={view !== 'practice'}>
         <PracticePage active={view === 'practice'} sessionId={currentSessionId} entryQuizzes={practiceEntryQuizzes} focus={practiceFocus} agentGenerating={practiceGenerating}
           onQuizzesUpdated={quizzes => {
-            const currentSessionQuizzes = quizzes.filter(quiz => quiz.session_id === currentSessionId)
+            const currentSessionQuizzes = quizzes.filter(quiz => (quiz.session_id || quiz.source_session_id) === currentSessionId)
             setPracticeEntryQuizzes(currentSessionQuizzes)
             if (currentSessionId) setPracticeUpdate({ sessionId: currentSessionId, quizzes: currentSessionQuizzes })
           }}

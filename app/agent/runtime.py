@@ -492,28 +492,25 @@ class AgentRuntime:
                 # 直接复用本轮会话和决策，不再读取一次会话或重复识别意图。
                 result = await self._execute_turn(message, session, active_quiz, decision, user_id=user_id)
 
-                # 出题等其他分支完成后发送最终回答。
-                if result.reply:
-                    yield {
-                        "event": "token",
-                        "text": result.reply,
-                    }
-                if result.sources:
-                    yield {
-                        "event": "sources",
-                        "sources": result.sources,
-                    }
-
-                # 题目和判分等结构化信息单独发送，不混进回复文本。
+                # _execute_turn 已完成题目、练习记录和会话的持久化。
+                # 出题时先发结构化题目，再发回复文字，避免先显示完成提示，
+                # 用户点击进入练习时前端却还没有拿到题目数据。
                 metadata = result.model_dump(
                     exclude={"reply", "sources", "session_id"},
                     exclude_none=True,
                 )
-                if metadata:
-                    yield {
-                        "event": "metadata",
-                        "data": metadata,
-                    }
+                has_quizzes = result.quiz is not None or bool(result.quizzes)
+                if metadata and has_quizzes:
+                    yield {"event": "metadata", "data": metadata}
+
+                if result.reply:
+                    yield {"event": "token", "text": result.reply}
+                if result.sources:
+                    yield {"event": "sources", "sources": result.sources}
+
+                # 非出题分支保留原来的事件顺序，避免影响判分等已有调用。
+                if metadata and not has_quizzes:
+                    yield {"event": "metadata", "data": metadata}
 
         yield {"event": "done"}
 

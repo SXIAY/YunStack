@@ -28,7 +28,7 @@ test('chat links to practice instead of restoring full question cards', () => {
   assert.match(chat, /conversation\.quizzes\.map\(quiz => \(\{[\s\S]*?session_id: quiz\.session_id \|\| conversation\.sessionId \|\| null/)
   assert.match(chat, /onOpenPractice/)
   assert.match(app, /function handleQuizPrepared[\s\S]*?session_id: quiz\.session_id \|\| sessionId \|\| null/)
-  assert.match(app, /onQuizzesChanged=\{quizzes => setPracticeEntryQuizzes\(current => mergeQuizzes\(current, quizzes\)\)\}/)
+  assert.match(app, /onQuizzesChanged=\{handleChatQuizzesChanged\}/)
   assert.doesNotMatch(message, /<QuizCard/)
   assert.match(message, /practice-link-card/)
   assert.match(message, /const content = practice \? '' : line.content/)

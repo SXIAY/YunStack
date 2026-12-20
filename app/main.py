@@ -5,7 +5,7 @@ import time
 from pathlib import Path
 from contextlib import aclosing, asynccontextmanager
 
-from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
+from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from fastapi.responses import FileResponse, StreamingResponse
@@ -227,8 +227,14 @@ def list_sessions(
 
 
 @app.get("/api/practice/quizzes", response_model=PracticeQuizListResponse)
-def list_practice_quizzes(user=Depends(get_current_user)) -> PracticeQuizListResponse:
-    """返回跨聊天会话的全局课程练习列表。"""
+def list_practice_quizzes(
+    response: Response,
+    user=Depends(get_current_user),
+) -> PracticeQuizListResponse:
+    """实时读取当前用户的全局练习列表，不允许浏览器或代理缓存。"""
+    response.headers["Cache-Control"] = "private, no-store, no-cache, must-revalidate"
+    response.headers["Pragma"] = "no-cache"
+    response.headers["Expires"] = "0"
     return PracticeQuizListResponse(
         quizzes=practice_quiz_repository.list_all(user_id=user.user_id),
     )

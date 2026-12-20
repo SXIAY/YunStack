@@ -38,6 +38,7 @@ export default function PracticePage({ active, sessionId, agentGenerating = fals
   useEffect(() => () => reviewController.current?.abort(), [])
 
   function commitQuizzes(next: SessionQuizItem[]) {
+    revision.current += 1
     quizzesRef.current = next
     setQuizzes(next)
     onQuizzesUpdated(next)
@@ -55,29 +56,40 @@ export default function PracticePage({ active, sessionId, agentGenerating = fals
   }, [focus.id, focus.token, focus.review])
 
   useEffect(() => {
-    let active = true
+    // This page stays mounted while hidden. Reload on entry, after Agent
+    // generation completes, and when an existing practice link is opened.
+    if (!active || agentGenerating) {
+      setRestoring(false)
+      return
+    }
+    const controller = new AbortController()
     const startRevision = revision.current
     setRestoring(true)
-    void api.getPracticeQuizzes().then(data => {
-      if (!active) return
+    void api.getPracticeQuizzes(controller.signal).then(data => {
+      if (controller.signal.aborted) return
       const restored = (data.quizzes || []).filter(quiz => !deletedQuizIds.current.has(quiz.quiz_id))
       const next = revision.current === startRevision
         ? mergeQuizzes(quizzesRef.current, restored)
         : mergeQuizzes(restored, quizzesRef.current)
       commitQuizzes(next)
     }).catch(reason => {
-      if (active) setError(reason instanceof Error ? reason.message : '全局练习列表加载失败，请重试。')
+      if (!controller.signal.aborted) setError(reason instanceof Error ? reason.message : '全局练习列表加载失败，请重试。')
     }).finally(() => {
-      if (active) setRestoring(false)
+      if (!controller.signal.aborted) setRestoring(false)
     })
-    return () => { active = false }
-  // Global practice is loaded once; changing the selected chat must not reload/reset it.
+    return () => controller.abort()
+  // Do not depend on entryQuizzes: it is also updated by list synchronization.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [active, agentGenerating, focus.token])
 
   useEffect(() => {
     if (!entryQuizzes.length) return
-    commitQuizzes(mergeQuizzes(quizzesRef.current, entryQuizzes.filter(quiz => !deletedQuizIds.current.has(quiz.quiz_id))))
+    // Parent -> child synchronization must not publish the same list back to
+    // the parent, otherwise the two effects can keep triggering one another.
+    revision.current += 1
+    const next = mergeQuizzes(quizzesRef.current, entryQuizzes.filter(quiz => !deletedQuizIds.current.has(quiz.quiz_id)))
+    quizzesRef.current = next
+    setQuizzes(next)
   // Keep newly generated/restored chat questions in the global practice view.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [entryQuizzes])
