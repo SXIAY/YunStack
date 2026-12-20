@@ -263,16 +263,32 @@ def initialize_database(database_path: Path) -> None:
                 review_text = (assistant_message.get("content") or "").strip()
                 if not review_text:
                     continue
-                conn.execute(
-                    """
-                    UPDATE practice_quizzes
-                    SET full_review = ?
-                    WHERE quiz_id = ?
-                      AND full_review IS NULL
-                      AND (user_id = ? OR (user_id IS NULL AND ? IS NULL))
-                    """,
-                    (review_text, quiz_id, session_row["user_id"], session_row["user_id"]),
-                )
+                # Avoid ``? IS NULL``: PostgreSQL cannot infer the type of a
+                # parameter used only in a NULL check (psycopg raises
+                # IndeterminateDatatype). Select the portable predicate in Python.
+                user_id = session_row["user_id"]
+                if user_id is None:
+                    conn.execute(
+                        """
+                        UPDATE practice_quizzes
+                        SET full_review = ?
+                        WHERE quiz_id = ?
+                          AND full_review IS NULL
+                          AND user_id IS NULL
+                        """,
+                        (review_text, quiz_id),
+                    )
+                else:
+                    conn.execute(
+                        """
+                        UPDATE practice_quizzes
+                        SET full_review = ?
+                        WHERE quiz_id = ?
+                          AND full_review IS NULL
+                          AND user_id = ?
+                        """,
+                        (review_text, quiz_id, user_id),
+                    )
 
 class SQLiteSessionRepository:
     """将 SessionState 保存到 SQLite，并按用户隔离会话。"""
