@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "schedules": {
+    "backend-keepalive": {
+      "schedule": "*/15 * * * *",
+      "path": "/health",
+      "requestMethod": "GET"
+    }
+  }
+}
